@@ -1,0 +1,19 @@
+pkgbase = mpvpaper
+	pkgdesc = video wallpaper program for wlroots based wayland compositors
+	pkgver = 1.9
+	pkgrel = 1
+	url = https://github.com/GhostNaN/mpvpaper
+	arch = i686
+	arch = x86_64
+	license = GPL3
+	makedepends = meson
+	makedepends = ninja
+	makedepends = wayland-protocols
+	depends = libmpv.so
+	depends = libwayland-client.so
+	depends = libwayland-egl.so
+	optdepends = socat: control via sockets
+	source = mpvpaper-1.9.tar.gz::https://github.com/GhostNaN/mpvpaper/archive/1.9.tar.gz
+	b2sums = 6b3c148d812d068878ba3acdb48b1f6d376980de3bf7bf23204c906011fd0bb8c0ebbb10fd77de1fcb8b4e3c543a6b5a8f1db92e189b128ec44fdfefbfc4b9bf
+
+pkgname = mpvpaper

@@ -1,0 +1,59 @@
+# ==============================================================================
+# GopiOS Packages Unified Workspace .gitignore
+# ==============================================================================
+
+# Compiled packages, AppImages & release archives
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.pkg.tar.gz
+*.pkg.tar
+*.AppImage
+*.deb
+*.rpm
+*.zip
+*.img
+*.iso
+
+# Pacman repository database files & locks
+*.db
+*.db.tar.gz
+*.db.tar.gz.lck
+*.db.tar.gz.old
+*.files
+*.files.tar.gz
+*.files.tar.gz.lck
+*.files.tar.gz.old
+
+# Build, staging, dist, backup & package cache directories
+**/build/
+**/dist/
+**/pkgs/
+**/backups/
+gopi_extra/src/
+gopi_extra/local/*/src/
+gopi_extra/local/*/pkg/
+gopi_extra/local/*/BoxBuddyRS/
+gopi_extra/.work.*
+gopi_extra/.stage.*
+legacy-appimage-hub/tools/appimagetool
+updated_packages/source/*/src/
+updated_packages/source/*/pkg/
+updated_packages/source/dag/dag
+
+# Temporary, log & backup files
+*.log
+*.log.*
+*.part
+*.tmp
+*.bak
+*.bak-*
+scratch/
+tmp/
+
+# Sensitive credentials & local env overrides
+askpass.sh
+*.env.local
+r2.env
+*token*
+*.asc
+*.gpg

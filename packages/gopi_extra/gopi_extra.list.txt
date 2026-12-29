@@ -1,0 +1,10 @@
+# AUR packages maintained in the [gopi_extra] pacman repo
+# One AUR package name per line (lines starting with # are ignored).
+# Rootless user apps installed by `dag` live in ../../../dag/dag_package_url.yml (github.com/aka-kar/dag).
+#
+# Usage:
+#   ./packages/gopi_extra/build-aur.sh --all
+#   ./packages/gopi_extra/build-aur.sh --all --push
+#   ./packages/gopi_extra/sync-r2.sh --push
+
+boxbuddy

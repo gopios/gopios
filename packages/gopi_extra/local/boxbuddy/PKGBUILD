@@ -1,0 +1,63 @@
+# Maintainer: Balló György <ballogyor+arch at gmail dot com>
+# Local GopiOS [gopi_extra] PKGBUILD synced with Arch official boxbuddy 2.6.3-1
+
+pkgname=boxbuddy
+pkgver=2.6.3
+pkgrel=1
+pkgdesc='Graphical user interface for Distrobox'
+arch=(x86_64)
+url='https://github.com/Dvlv/BoxBuddyRS'
+license=(MIT)
+depends=(
+  dconf
+  distrobox
+  glib2
+  glibc
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  libgcc
+)
+makedepends=(
+  git
+  rust
+)
+source=("git+https://github.com/Dvlv/BoxBuddyRS.git#tag=$pkgver")
+b2sums=(2921b726e0e99293acd7ebcf614c23742393ee2f318a43eb14c169fd15d0e6f36be23ec45718d573758380c406441a1c93b3f7ee5bc3f54daf5c94c53914c6ec)
+
+prepare() {
+  cd BoxBuddyRS
+
+  CARGO_HOME="$srcdir/cargo-home" \
+    cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd BoxBuddyRS
+
+  CARGO_HOME="$srcdir/cargo-home" \
+    CARGO_PROFILE_RELEASE_LTO=true \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_DEBUG=2 \
+    CARGO_PROFILE_RELEASE_STRIP=false \
+    cargo build --frozen --release --all-features
+
+  for i in po/*/; do
+    msgfmt "$i"/LC_MESSAGES/*.po -o "$i/LC_MESSAGES/boxbuddyrs.mo"
+  done
+}
+
+package() {
+  cd BoxBuddyRS
+  install -Dm755 -t "$pkgdir/usr/bin/" target/release/boxbuddy-rs
+  install -Dm644 -t "$pkgdir/usr/share/boxbuddy/icons/" icons/build-alt-symbolic{,-light}.svg
+  install -Dm644 -t "$pkgdir/usr/share/applications/" io.github.dvlv.boxbuddyrs.desktop
+  install -Dm644 -t "$pkgdir/usr/share/metainfo/" io.github.dvlv.boxbuddyrs.metainfo.xml
+  install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/" icons/io.github.dvlv.boxbuddyrs.svg
+  install -Dm644 -t "$pkgdir/usr/share/glib-2.0/schemas/" io.github.dvlv.boxbuddyrs.gschema.xml
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+
+  for i in po/*/; do
+    install -Dm644 -t "$pkgdir/usr/share/locale/${i#po/}/LC_MESSAGES/" "$i/LC_MESSAGES/boxbuddyrs.mo"
+  done
+}

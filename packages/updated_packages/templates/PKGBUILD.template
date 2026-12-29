@@ -1,0 +1,23 @@
+# Maintainer: GopiOS Developers <dev@gopios.org>
+pkgname=custom-package-name
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Description of custom GopiOS package"
+arch=('x86_64')
+url="https://gopios.org"
+license=('GPL3')
+depends=()
+makedepends=()
+source=()
+sha256sums=()
+
+build() {
+    cd "$srcdir"
+    # Build instructions (meson, cmake, make, etc.)
+}
+
+package() {
+    cd "$srcdir"
+    # Packaging instructions
+    # install -Dm755 mybinary "$pkgdir/usr/bin/mybinary"
+}

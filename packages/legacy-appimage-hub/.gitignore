@@ -1,0 +1,5 @@
+# Build cache and temporary unpacked files
+build/
+
+# Output binaries (can be kept or uploaded to release/repo)
+dist/*.AppImage

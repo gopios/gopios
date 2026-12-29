@@ -1,0 +1,35 @@
+# Maintainer: GopiOS Developers <dev@gopios.org>
+pkgname=dag
+pkgver=2.5.4
+pkgrel=2
+pkgdesc="GopiOS Package & AppImage Downloader and Developer Environment Gateway"
+arch=('x86_64')
+url="https://gopios.org"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+optdepends=(
+    'kdialog: GUI dialogs in KDE Plasma'
+    'nix: Installing developer toolchains (Go, Node.js, Rust)'
+    'konsole: Default terminal emulator'
+    'kitty: Alternative terminal emulator'
+)
+provides=('dag')
+conflicts=('dag')
+source=('dag'
+        'dag.desktop'
+        'dag.png')
+sha256sums=('SKIP'
+            'SKIP'
+            'SKIP')
+
+package() {
+    install -Dm755 "$srcdir/dag" "$pkgdir/usr/bin/dag"
+    install -d "$pkgdir/usr/local/bin"
+    ln -sf /usr/bin/dag "$pkgdir/usr/local/bin/dag"
+    
+    install -Dm644 "$srcdir/dag.desktop" "$pkgdir/usr/share/applications/dag.desktop"
+    install -Dm644 "$srcdir/dag.png" "$pkgdir/usr/share/pixmaps/dag.png"
+    for sz in 32x32 48x48 64x64 128x128 256x256 512x512; do
+        install -Dm644 "$srcdir/dag.png" "$pkgdir/usr/share/icons/hicolor/$sz/apps/dag.png"
+    done
+}

@@ -1,0 +1,44 @@
+# ==============================================================================
+# GopiOS Package Workspace .gitignore
+# ==============================================================================
+
+# Compiled binary packages & release archives
+dist/*
+!dist/.gitkeep
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.pkg.tar.gz
+*.pkg.tar
+*.zip
+*.img
+
+
+# Repository database files and locks
+*.db.tar.gz
+*.files.tar.gz
+*.db
+*.files
+*.db.tar.gz.lck
+*.files.tar.gz.lck
+*.db.tar.gz.old
+*.files.tar.gz.old
+
+# Pre-deployment automated backup snapshots
+backups/*
+!backups/.gitkeep
+
+# Makepkg build directories & temporary artifacts
+**/src/
+**/pkg/
+*.log
+*.log.*
+*.part
+
+# Temporary directories and scratchpads
+scratch/
+tmp/
+*.tmp
+
+# Sensitive credentials & environment overrides
+askpass.sh
+*.env.local

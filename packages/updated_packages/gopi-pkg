@@ -1,0 +1,263 @@
+#!/bin/bash
+# ==============================================================================
+# gopi-pkg: GopiOS Package Lifecycle & Repository Management CLI
+# ==============================================================================
+set -e
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_FILE="$SCRIPT_DIR/config.env"
+
+if [ -f "$CONFIG_FILE" ]; then
+    # shellcheck source=config.env
+    source "$CONFIG_FILE"
+else
+    echo "ERROR: config.env not found in $SCRIPT_DIR" >&2
+    exit 1
+fi
+
+ASKPASS_SCRIPT="$SCRIPT_DIR/askpass.sh"
+if [ ! -f "$ASKPASS_SCRIPT" ]; then
+    cat << 'INNER_EOF' > "$ASKPASS_SCRIPT"
+#!/bin/sh
+echo "0"
+INNER_EOF
+    chmod +x "$ASKPASS_SCRIPT"
+fi
+
+remote_exec() {
+    SSH_ASKPASS="$ASKPASS_SCRIPT" SSH_ASKPASS_REQUIRE=force \
+        ssh -p "$REMOTE_PORT" -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST" "$@"
+}
+
+remote_scp_to() {
+    local src="$1"
+    local dest="$2"
+    SSH_ASKPASS="$ASKPASS_SCRIPT" SSH_ASKPASS_REQUIRE=force \
+        scp -P "$REMOTE_PORT" -o StrictHostKeyChecking=no "$src" "$REMOTE_USER@$REMOTE_HOST:$dest"
+}
+
+remote_scp_from() {
+    local src="$1"
+    local dest="$2"
+    SSH_ASKPASS="$ASKPASS_SCRIPT" SSH_ASKPASS_REQUIRE=force \
+        scp -P "$REMOTE_PORT" -o StrictHostKeyChecking=no "$REMOTE_USER@$REMOTE_HOST:$src" "$dest"
+}
+
+usage() {
+    cat << USAGE_EOF
+GopiOS Package Management CLI (gopi-pkg)
+
+Usage:
+  ./gopi-pkg fetch <pkgname>                Clone official Arch PKGBUILD into source/<pkgname>
+  ./gopi-pkg download-arch <repo> <pkgname> Download official prebuilt Arch package into dist/
+  ./gopi-pkg build <pkgname>                Build package from source/<pkgname> with makepkg
+  ./gopi-pkg verify <pkgfile>               Inspect dependencies and shared libraries
+  ./gopi-pkg deploy <pkgfile> <repo> [ver]  Deploy package to remote repo, update DB, sync cache
+  ./gopi-pkg status [ver]                   Show remote repo and local cache summary
+  ./gopi-pkg help                           Display this help message
+
+Repositories:
+  core, extra, gopi_extra, multilib
+
+Default target version: $DEFAULT_REPO_VERSION
+USAGE_EOF
+    exit "${1:-1}"
+}
+
+cmd_fetch() {
+    local pkgname="$1"
+    [ -z "$pkgname" ] && usage
+    local src_dir="${SOURCE_DIR:-${PACKAGES_DIR:-./source}}"
+    local target_dir="$SCRIPT_DIR/$src_dir/$pkgname"
+    mkdir -p "$SCRIPT_DIR/$src_dir"
+    if [ -d "$target_dir" ]; then
+        echo "Package directory already exists at: $target_dir"
+        echo "If you want to re-fetch upstream, remove or rename it first."
+        return 0
+    fi
+    echo "Fetching official Arch recipe for $pkgname..."
+    local tmp_dir
+    tmp_dir="$(mktemp -d)"
+    if git clone --depth 1 "$ARCH_GIT_BASE/$pkgname.git" "$tmp_dir"; then
+        rm -rf "$tmp_dir/.git"
+        mkdir -p "$target_dir"
+        cp -a "$tmp_dir/." "$target_dir/"
+        rm -rf "$tmp_dir"
+        echo "==> Package recipe ready at: $target_dir/PKGBUILD"
+    else
+        rm -rf "$tmp_dir"
+        echo "ERROR: Failed to clone recipe for '$pkgname' from $ARCH_GIT_BASE" >&2
+        return 1
+    fi
+}
+
+cmd_download_arch() {
+    local repo="$1"
+    local pkgname="$2"
+    [ -z "$repo" ] || [ -z "$pkgname" ] && usage
+    mkdir -p "$SCRIPT_DIR/$DIST_DIR"
+    echo "==> Looking up latest $pkgname in Arch [$repo] repository..."
+    local repo_cap="$(echo "$repo" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')"
+    local search_url="https://archlinux.org/packages/search/json/?name=$pkgname&repo=$repo_cap"
+    local filename
+    if command -v jq >/dev/null 2>&1; then
+        filename=$(curl -s "$search_url" | jq -r '.results[0].filename // empty')
+    else
+        filename=$(curl -s "$search_url" | grep -o '"filename":"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+    fi
+    if [ -z "$filename" ] || [ "$filename" = "null" ]; then
+        echo "Searching across all repos for $pkgname..."
+        search_url="https://archlinux.org/packages/search/json/?name=$pkgname"
+        if command -v jq >/dev/null 2>&1; then
+            filename=$(curl -s "$search_url" | jq -r '.results[0].filename // empty')
+        else
+            filename=$(curl -s "$search_url" | grep -o '"filename":"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+        fi
+    fi
+    if [ -z "$filename" ] || [ "$filename" = "null" ]; then
+        echo "ERROR: Package '$pkgname' not found on Arch repository API." >&2
+        exit 1
+    fi
+    echo "==> Found: $filename"
+    local download_url="$ARCH_MIRROR/$repo/os/x86_64/$filename"
+    echo "    Downloading from $download_url..."
+    curl -L -o "$SCRIPT_DIR/$DIST_DIR/$filename" "$download_url"
+    echo "==> Saved to: $SCRIPT_DIR/$DIST_DIR/$filename"
+}
+
+cmd_build() {
+    local pkgname="$1"
+    [ -z "$pkgname" ] && usage
+    local src_dir="${SOURCE_DIR:-${PACKAGES_DIR:-./source}}"
+    local pkg_dir="$SCRIPT_DIR/$src_dir/$pkgname"
+    if [ ! -f "$pkg_dir/PKGBUILD" ]; then
+        echo "ERROR: PKGBUILD not found in $pkg_dir" >&2
+        exit 1
+    fi
+    mkdir -p "$SCRIPT_DIR/$DIST_DIR"
+    echo "==> Building $pkgname with makepkg..."
+    (
+        cd "$pkg_dir"
+        makepkg -sfc --noconfirm
+        mv -f ./*.pkg.tar.zst "$SCRIPT_DIR/$DIST_DIR/" 2>/dev/null || true
+    )
+    echo "==> Build complete. Built artifacts moved to: $SCRIPT_DIR/$DIST_DIR"
+}
+
+cmd_verify() {
+    local pkgfile="$1"
+    [ -z "$pkgfile" ] && usage
+    if [ ! -f "$pkgfile" ]; then
+        if [ -f "$SCRIPT_DIR/$DIST_DIR/$pkgfile" ]; then
+            pkgfile="$SCRIPT_DIR/$DIST_DIR/$pkgfile"
+        else
+            echo "ERROR: File '$pkgfile' not found." >&2
+            exit 1
+        fi
+    fi
+    echo "=========================================="
+    echo " Package Verification: $(basename "$pkgfile")"
+    echo "=========================================="
+    echo "--- Package Metadata (.PKGINFO) ---"
+    tar -xOf "$pkgfile" .PKGINFO | grep -E "^(pkgname|pkgver|pkgdesc|arch|depend|optdepend|provides|conflicts)" || true
+    echo ""
+    echo "--- Shared Libraries (.so) ---"
+    tar -tf "$pkgfile" | grep -E "\.so(\.[0-9]+)*$" || echo "(No shared libraries)"
+    echo "=========================================="
+}
+
+cmd_deploy() {
+    local pkgfile="$1"
+    local repo="$2"
+    local version="${3:-$DEFAULT_REPO_VERSION}"
+    [ -z "$pkgfile" ] || [ -z "$repo" ] && usage
+
+    if [ ! -f "$pkgfile" ]; then
+        if [ -f "$SCRIPT_DIR/$DIST_DIR/$pkgfile" ]; then
+            pkgfile="$SCRIPT_DIR/$DIST_DIR/$pkgfile"
+        else
+            echo "ERROR: Package file '$pkgfile' not found." >&2
+            exit 1
+        fi
+    fi
+
+    local pkg_basename
+    pkg_basename="$(basename "$pkgfile")"
+    local base_pkgname
+    base_pkgname="$(echo "$pkg_basename" | sed -E 's/-[0-9].*//')"
+    local remote_repo_dir="$REMOTE_REPO_BASE/$version/$repo/os/x86_64"
+    local timestamp
+    timestamp="$(date +%Y%m%d_%H%M%S)"
+    local backup_target="$SCRIPT_DIR/$BACKUP_DIR/${timestamp}_${base_pkgname}"
+
+    echo "=========================================="
+    echo " Deploying $pkg_basename to $version [$repo]"
+    echo "=========================================="
+
+    # 1. Backup existing remote package and database
+    echo "==> Step 1: Backing up current remote files to $backup_target..."
+    mkdir -p "$backup_target"
+    remote_scp_from "$remote_repo_dir/*$base_pkgname*.pkg.tar.zst" "$backup_target/" 2>/dev/null || true
+    remote_scp_from "$remote_repo_dir/$repo.db.tar.gz" "$backup_target/" 2>/dev/null || true
+    remote_scp_from "$remote_repo_dir/$repo.files.tar.gz" "$backup_target/" 2>/dev/null || true
+
+    # 2. Upload new package to remote server
+    echo "==> Step 2: Uploading $pkg_basename to $REMOTE_HOST:$remote_repo_dir..."
+    remote_scp_to "$pkgfile" "$remote_repo_dir/"
+
+    # 3. Run repo-add on remote server
+    echo "==> Step 3: Updating repository database with repo-add..."
+    remote_exec "cd '$remote_repo_dir' && repo-add -R '$repo.db.tar.gz' '$pkg_basename' && rm -f '$repo.db.tar.gz.lck' '$repo.files.tar.gz.lck'"
+
+    # 4. Sync to local package cache
+    local cache_dir="$SCRIPT_DIR/$LOCAL_CACHE"
+    if [ -d "$cache_dir" ]; then
+        echo "==> Step 4: Updating local package cache ($cache_dir)..."
+        cp -f "$pkgfile" "$cache_dir/"
+        # Remove older versions from local cache
+        find "$cache_dir" -name "${base_pkgname}-*.pkg.tar.zst" ! -name "$pkg_basename" -exec rm -f {} + 2>/dev/null || true
+    fi
+
+    # 5. Verify HTTP server response
+    local http_url="http://$HTTP_HOST:$HTTP_PORT/$version/$repo/os/x86_64/$pkg_basename"
+    echo "==> Step 5: Testing HTTP availability ($http_url)..."
+    local http_status
+    http_status=$(curl -s -I -o /dev/null -w "%{http_code}" "$http_url" || true)
+    if [ "$http_status" = "200" ]; then
+        echo "    SUCCESS: HTTP 200 OK"
+    else
+        echo "    WARNING: HTTP returned status code $http_status"
+    fi
+    echo "=========================================="
+    echo " Deployment of $pkg_basename completed successfully!"
+    echo "=========================================="
+}
+
+cmd_status() {
+    local version="${1:-$DEFAULT_REPO_VERSION}"
+    echo "=========================================="
+    echo " GopiOS Repo Status: $version on $REMOTE_HOST"
+    echo "=========================================="
+    remote_exec "ls -ld '$REMOTE_REPO_BASE/$version'/* 2>/dev/null" || true
+    echo ""
+    echo "--- Core Repository ---"
+    remote_exec "ls -la '$REMOTE_REPO_BASE/$version/core/os/x86_64'/*.db* 2>/dev/null" || true
+    echo "--- Extra Repository ---"
+    remote_exec "ls -la '$REMOTE_REPO_BASE/$version/extra/os/x86_64'/*.db* 2>/dev/null" || true
+    echo "=========================================="
+}
+
+COMMAND="$1"
+shift || true
+
+case "$COMMAND" in
+    fetch)         cmd_fetch "$@" ;;
+    download-arch) cmd_download_arch "$@" ;;
+    build)         cmd_build "$@" ;;
+    verify)        cmd_verify "$@" ;;
+    deploy)        cmd_deploy "$@" ;;
+    status)        cmd_status "$@" ;;
+    help|--help|-h) usage 0 ;;
+    "")            usage 1 ;;
+    *) echo "Unknown command: $COMMAND"; usage 1 ;;
+esac

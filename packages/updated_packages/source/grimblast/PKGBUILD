@@ -1,0 +1,30 @@
+# Maintainer: GopiOS Team
+pkgname=grimblast
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A helper for screenshots within Hyprland"
+arch=('any')
+url="https://github.com/hyprwm/contrib"
+license=('MIT')
+provides=('grimblast' 'grimblast-git')
+conflicts=('grimblast-git')
+depends=('hyprland' 'grim' 'slurp' 'jq' 'wl-clipboard')
+optdepends=('libnotify: Notify users when a screenshot is taken'
+            'hyprpicker: Freeze the screen in area mode')
+makedepends=('scdoc')
+source=("grimblast::https://raw.githubusercontent.com/hyprwm/contrib/main/grimblast/grimblast"
+        "grimblast.1.scd::https://raw.githubusercontent.com/hyprwm/contrib/main/grimblast/grimblast.1.scd"
+        "LICENSE::https://raw.githubusercontent.com/hyprwm/contrib/main/LICENSE")
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+build() {
+    cd "$srcdir"
+    scdoc < grimblast.1.scd > grimblast.1
+}
+
+package() {
+    cd "$srcdir"
+    install -Dm755 grimblast "$pkgdir/usr/bin/grimblast"
+    install -Dm644 grimblast.1 "$pkgdir/usr/share/man/man1/grimblast.1"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

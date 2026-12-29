@@ -1,0 +1,26 @@
+# Maintainer: GopiOS Developers <dev@gopios.org>
+pkgname=waydroid-image-gapps
+pkgver=20.0.20260510
+pkgrel=1
+epoch=1
+pkgdesc="LineageOS-based Android images with Google Play Services for Waydroid (GAPPS)"
+arch=('x86_64')
+url="https://github.com/waydroid"
+license=('Apache')
+optdepends=('waydroid')
+provides=('waydroid-image')
+conflicts=('waydroid-image')
+source=(
+    "lineage-20.0-20260403-GAPPS-waydroid_x86_64-system.zip::https://sourceforge.net/projects/waydroid/files/images/system/lineage/waydroid_x86_64/lineage-20.0-20260403-GAPPS-waydroid_x86_64-system.zip"
+    "lineage-20.0-20260428-MAINLINE-waydroid_x86_64-vendor.zip::https://sourceforge.net/projects/waydroid/files/images/vendor/waydroid_x86_64/lineage-20.0-20260428-MAINLINE-waydroid_x86_64-vendor.zip"
+)
+sha256sums=(
+    '811ab2dd7ad1b0b4964bddf020fa450275ea1af2d5b0ac10d5ceced0ac1908a3'
+    'cba35433ffca73ed349e096b1daec495b3204e01c0e541c4203671e6d648e874'
+)
+
+package() {
+    install -d "$pkgdir/usr/share/waydroid-extra/images"
+    install -Dm644 "$srcdir"/system.img "$pkgdir/usr/share/waydroid-extra/images/system.img"
+    install -Dm644 "$srcdir"/vendor.img "$pkgdir/usr/share/waydroid-extra/images/vendor.img"
+}
