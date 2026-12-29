@@ -1,0 +1,9 @@
+First-Run Setup & Installer Encryption Default:
+1. Installer Disk Encryption Default:
+   - Added `--defaultno` to the dialog yes/no prompt in install.sh so the Disk Encryption prompt defaults to No when pressing Enter.
+
+2. First-Run Desktop Setup (Dark Mode & Touchpad Natural Scrolling):
+   - Created unified first-run setup script (`/opt/gopios-first-setup.sh`) and autostart desktop launcher (`/etc/skel/.config/autostart/gopios-first-setup.desktop`).
+   - Automatically applies Breeze Dark look-and-feel on first desktop login (`plasma-apply-lookandfeel --apply org.kde.breezedark.desktop`).
+   - Configures laptop touchpads with natural (reverse) scrolling and tap-to-click across KDE Plasma (KWin Wayland D-Bus + `kcminputrc` via `kwriteconfig6`), Hyprland (`hyprctl`), and X11 (`xinput`).
+   - Automatically cleans up the first-run autostart entry upon completion.

@@ -1,0 +1,28 @@
+NTFS Partition Mount Failure, Polkit Agent Path Mismatch, and Udisks2 Authorization Resolution:
+
+Problem & Root Cause:
+1. When attempting to mount internal storage drives/partitions (e.g. 1TB NTFS partition labeled "1t" at /dev/sda1) via Dolphin or file managers, mounting failed with authorization errors:
+   - In Hyprland (`hyprland.lua`), the autostart command was configured to launch `/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1`. However, `polkit-gnome` was not installed on the system (the installed KDE Polkit agent is `/usr/lib/polkit-kde-authentication-agent-1`). Without a running graphical authentication agent, PolicyKit authentication prompts could not be shown to the user.
+   - Internal non-removable disk partitions trigger PolicyKit action `org.freedesktop.udisks2.filesystem-mount-system`. By default, PolicyKit requires administrator authentication for internal drives, meaning desktop users cannot mount secondary/data drives with a simple click without authentication.
+2. NTFS Mounting Failures & Missing Drivers:
+   - When mounting NTFS partitions directly or through tools invoking `mount -t ntfs`, the operation failed with `unknown filesystem type 'ntfs'`.
+   - `ntfs-3g` was missing from the ISO and installed system package lists (`packages.x86_64`, `gopi.packages.all.amd64`, `gopi-server.packages.all.amd64`).
+   - The Linux in-kernel driver `ntfs3` was not configured to auto-load at boot via `/etc/modules-load.d/`, leaving systems without a default handler for NTFS filesystem signatures unless explicitly modprobed.
+
+Resolution & Fixes:
+1. Fixed Polkit Authentication Agent Autostart:
+   - Updated `gopios/src/etc/skel/.config/hypr/hyprland.lua` autostart daemon list from `/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1` to `/usr/lib/polkit-kde-authentication-agent-1`.
+   - Updated documentation in `gopios/src/usr/share/doc/gopios/hyperland-on-gopios.md` and `gopios/documentation/hyperland-on-gopios.md`.
+   - Ensured `polkit-kde-agent` is explicitly included in `ISO_CORE_PKGS` in `build.sh` and in package lists (`packages.x86_64`, `fs/fsRoot/packages.x86_64`, `fs/fsRoot/airootfs/root/gopi.packages.all.amd64`).
+2. Seamless Internal Drive Mounting via PolicyKit:
+   - Created `/etc/polkit-1/rules.d/10-udisks2.rules` in both `gopios/src/` and `build-gopios-installer-archISO/fs/fsRoot/airootfs/`:
+     Allows members of the `wheel` group to mount internal and removable filesystems without interactive password prompts (`filesystem-mount-system`, `filesystem-mount`, `filesystem-mount-other-seat`).
+   - Ensured correct directory (mode 750) and file permissions (mode 644, owned by `root:polkitd`) in `customize_airootfs.sh` and `setup-gopios.sh`.
+3. Complete NTFS Driver and Kernel Module Integration:
+   - Added `ntfs-3g` to `build.sh` (`ISO_CORE_PKGS`), `packages.x86_64`, `fs/fsRoot/packages.x86_64`, `fs/fsRoot/airootfs/root/gopi.packages.all.amd64`, and `gopi-server.packages.all.amd64`.
+   - Created `/etc/modules-load.d/ntfs3.conf` with `ntfs3` in both `gopios/src/` and `build-gopios-installer-archISO/fs/fsRoot/airootfs/` to guarantee that the high-performance in-kernel `ntfs3` module is loaded on every system boot.
+
+Verification:
+- Confirmed `polkit-kde-authentication-agent-1` starts and registers as an active listener.
+- Verified unmount and mount of `/dev/sda1` (`1t`) as non-root user `kar` via `udisksctl` without password prompts, successfully mounting to `/run/media/kar/1t` with full read/write access.
+- Confirmed all scripts pass `bash -n` syntax checks.

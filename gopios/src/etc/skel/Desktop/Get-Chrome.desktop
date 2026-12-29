@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Get Chrome
+GenericName=Web Browser Installer
+Comment=Download and install Google Chrome via DAG
+Exec=/usr/bin/dag --install Google-Chrome.AppImage
+Icon=/usr/share/pixmaps/google-chrome.png
+Terminal=false
+StartupNotify=true
+Categories=Network;WebBrowser;

@@ -1,0 +1,10 @@
+temp_packages.txt
+*.qcow2
+rootfs-*.sfs
+fs/fsRoot/airootfs/root/repo/packages/*
+out/
+repo/
+work/
+os_tmp/
+arch/
+privateFolder/

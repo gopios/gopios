@@ -1,0 +1,2 @@
+# Prevent Realtek RTS5129 USB SD card reader (0bda:0129) silent read corruption from USB runtime autosuspend
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0129", ATTR{power/control}="on"

@@ -1,0 +1,68 @@
+configuration {
+    show-icons:                 false;
+}
+
+* {
+    bg:                         #1e1e2e;
+    fg:                         #cdd6f4;
+    accent:                     #f38ba8;
+    accent-hover:               #eba0ac;
+    background-color:           transparent;
+    text-color:                 @fg;
+    margin:                     0;
+    padding:                    0;
+    font:                       "JetBrainsMono Nerd Font 11";
+}
+
+window {
+    location:                   north east;
+    anchor:                     north east;
+    x-offset:                   -10px;
+    y-offset:                   46px;
+    width:                      190px;
+    border:                     2px solid;
+    border-color:               @accent;
+    border-radius:              12px;
+    background-color:           @bg;
+    padding:                    8px;
+}
+
+mainbox {
+    children:                   [ listview ];
+    background-color:           transparent;
+}
+
+listview {
+    columns:                    1;
+    lines:                      6;
+    cycle:                      true;
+    dynamic:                    true;
+    scrollbar:                  false;
+    spacing:                    4px;
+    background-color:           transparent;
+}
+
+element {
+    padding:                    8px 12px;
+    border-radius:              8px;
+    cursor:                     pointer;
+    background-color:           transparent;
+    text-color:                 @fg;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:           transparent;
+    text-color:                 @fg;
+}
+
+element selected.normal {
+    background-color:           @accent;
+    text-color:                 #11111b;
+}
+
+element-text {
+    vertical-align:             0.5;
+    text-color:                 inherit;
+    font:                       "JetBrainsMono Nerd Font Bold 11";
+}

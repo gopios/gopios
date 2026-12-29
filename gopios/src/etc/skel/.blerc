@@ -1,0 +1,54 @@
+# ~/.blerc - Fish-style inline grey autosuggestions & live syntax highlighting
+
+# Instant inline autosuggestions (accept with Right Arrow or End; word-by-word with Alt+Right)
+bleopt complete_auto_complete=1
+bleopt complete_auto_delay=0
+
+# Live syntax highlighting
+bleopt highlight_syntax=1
+bleopt highlight_filename=1
+bleopt highlight_variable=1
+
+# Clean Fish-like appearance (hide [ble: EOF], [ble: exit N], elapsed, and multiline markers)
+bleopt prompt_eol_mark=''
+bleopt exec_errexit_mark=''
+bleopt exec_elapsed_mark=''
+bleopt edit_bell=''
+
+# Fish-like Enter & history search:
+# - Enter runs complete multiline commands immediately (inserts newline only if syntax is incomplete)
+# - Up/Down silently search matching history (no "(nsearch#...)" banner, Enter runs on first press)
+blehook/eval-after-load keymap_emacs '
+  bleopt keymap_emacs_mode_string_multiline=""
+  ble-bind -m emacs -f "RET"   "accept-line syntax"
+  ble-bind -m emacs -f "C-m"   "accept-line syntax"
+  ble-bind -m emacs -f "up"    "history-substring-search-backward hide-status:point=end:immediate-accept"
+  ble-bind -m emacs -f "down"  "history-substring-search-forward hide-status:point=end:immediate-accept"
+  ble-bind -m emacs -f "prior" "history-search-backward hide-status:point=end:immediate-accept"
+  ble-bind -m emacs -f "next"  "history-search-forward hide-status:point=end:immediate-accept"
+'
+
+# Inline grey autosuggestion text (no background block)
+ble-face auto_complete='fg=242'
+
+# Live syntax highlighting colors
+ble-face syntax_default='fg=cyan'
+ble-face syntax_command='none'
+ble-face command_builtin='none'
+ble-face command_builtin_dot='none'
+ble-face command_alias='none'
+ble-face command_function='none'
+ble-face command_file='none'
+ble-face command_keyword='fg=green'
+ble-face syntax_error='fg=9'
+ble-face argument_error='fg=9'
+ble-face argument_option='fg=cyan'
+ble-face syntax_quoted='fg=yellow'
+ble-face syntax_quotation='fg=yellow'
+ble-face syntax_escape='fg=14'
+ble-face syntax_comment='fg=red'
+ble-face syntax_delimiter='fg=green'
+ble-face syntax_glob='fg=14'
+ble-face syntax_brace='fg=14'
+ble-face syntax_param_expansion='fg=14'
+ble-face filename_other='underline'

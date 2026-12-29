@@ -1,0 +1,51 @@
+#!/bin/bash
+# Wrapper to launch ONLYOFFICE Desktop Editors AppImage
+
+for path in "/opt/appimages/OnlyOffice.AppImage" \
+            "/opt/appimages/OnlyoOffice.AppImage" \
+            "/opt/apps/OnlyOffice.AppImage" \
+            "$HOME/Applications/OnlyOffice.AppImage" \
+            "$HOME/Applications/OnlyoOffice.AppImage" \
+            "$HOME/Desktop/OnlyOffice.AppImage"; do
+    if [ -f "$path" ]; then
+        chmod +x "$path" 2>/dev/null || true
+        exec "$path" "$@"
+    fi
+done
+
+FOUND=$(find "$HOME" -maxdepth 3 -iname "*onlyoffice*.appimage" 2>/dev/null | head -n 1)
+if [ -n "$FOUND" ] && [ -f "$FOUND" ]; then
+    chmod +x "$FOUND" 2>/dev/null || true
+    exec "$FOUND" "$@"
+fi
+
+if [ -n "$DISPLAY$WAYLAND_DISPLAY" ]; then
+    PROMPT="ONLYOFFICE Desktop Editors is not installed on this system.\n\nWould you like to download and install it now via DAG?"
+    DAG_CMD="dag"
+    if [ -x /usr/bin/dag ]; then
+        DAG_CMD="/usr/bin/dag"
+    elif [ -x /usr/local/bin/dag ]; then
+        DAG_CMD="/usr/local/bin/dag"
+    fi
+
+    if command -v kdialog &>/dev/null; then
+        if kdialog --title "ONLYOFFICE" --yesno "$PROMPT"; then
+            exec "$DAG_CMD" --install OnlyOffice.AppImage
+        fi
+        exit 0
+    elif command -v zenity &>/dev/null; then
+        if zenity --question --title="ONLYOFFICE" --text="$PROMPT"; then
+            exec "$DAG_CMD" --install OnlyOffice.AppImage
+        fi
+        exit 0
+    elif command -v "$DAG_CMD" &>/dev/null; then
+        exec "$DAG_CMD" --install OnlyOffice.AppImage
+    fi
+fi
+
+if command -v notify-send &>/dev/null; then
+    notify-send "ONLYOFFICE" "OnlyOffice.AppImage not found. Launch DAG to install."
+else
+    echo "Error: OnlyOffice.AppImage not found. Run 'dag --install OnlyOffice.AppImage' to install." >&2
+fi
+exit 1

@@ -1,0 +1,29 @@
+DAG Toolchain & Nix Profile Shell Integration Resolution:
+
+Root Cause & Problem:
+1. When installing toolchains such as Go or Node.js via DAG (`dag get go`, `dag get nodejs`), DAG previously targeted outdated or version-pinned flake attributes (such as `nixpkgs#nodejs_22` instead of canonical `nixpkgs#nodejs`).
+2. When users installed packages using Nix as an unprivileged user, Nix operations could fail or require manual lock-file access if `NIX_REMOTE=daemon` was not exported.
+3. Newly installed binaries residing in `~/.nix-profile/bin` (and system profile `/nix/var/nix/profiles/default/bin`) were not automatically in the environment `$PATH` for newly spawned fish, zsh, and bash interactive sessions:
+   - Fish shell sessions require universal path registration via `fish_add_path -m ~/.nix-profile/bin` and configuration in `~/.config/fish/conf.d/` or `config.fish`.
+   - Bash sessions require `~/.bashrc` and `/etc/bash.bashrc` exports.
+   - Zsh sessions require `~/.zshrc`, `~/.zshenv`, and `/etc/zsh/zshrc` exports.
+4. OS builder and skeleton templates (`/etc/skel`) previously lacked pre-configured Nix environment exports, meaning newly created users upon OS installation had to manually export paths to access toolchains installed by DAG.
+
+Resolution & Fixes:
+1. DAG Flake Target Updates:
+   - Updated `getNixFlakeRefs` in `dag/main.go` to map `go` -> `nixpkgs#go` and `node`/`nodejs` -> `nixpkgs#nodejs`.
+   - Updated default toolchain bundle (`all`) to include `nixpkgs#go`, `nixpkgs#nodejs`, `nixpkgs#rustc`, and `nixpkgs#cargo`.
+2. Shell Path & Daemon Automation in DAG:
+   - Implemented `initNixEnv()` in DAG to set `NIX_REMOTE=daemon` and ensure process PATH includes Nix profile locations.
+   - Implemented `configureUserShells()` to run `fish_add_path -m ~/.nix-profile/bin /nix/var/nix/profiles/default/bin` and write user configuration snippets in `~/.config/fish/conf.d/nix.fish`, `~/.config/fish/config.fish`, `~/.bashrc`, `~/.zshrc`, and `~/.zshenv`.
+   - Added automatic ownership assignment (`fixFileOwnership`) so when DAG is executed with sudo or by root, user shell configurations are owned by the user.
+   - Implemented `ensureSystemNixShells()` to populate system-wide shell files: `/etc/fish/conf.d/nix.fish`, `/etc/bash.bashrc`, `/etc/zsh/zshrc`, `/etc/profile.d/nix.sh`, and the `/etc/skel` user template files.
+   - Wired `ensureNixProfileInShells()` into `dag get`, `dag install`, `dag dev`, and DAG startup.
+3. GopiOS System & Builder Integration:
+   - Added system-wide `/etc/fish/conf.d/nix.fish`, `/etc/bash.bashrc`, `/etc/zsh/zshrc`, and `/etc/profile.d/nix.sh` to `gopios/src/etc/`.
+   - Added `/etc/skel/.bashrc`, `/etc/skel/.zshrc`, `/etc/skel/.config/fish/conf.d/nix.fish`, and updated `/etc/skel/.config/fish/config.fish` in `gopios/src/etc/skel/`.
+   - Updated `setup-gopios.sh` in both `build-gopios-installer-archISO` and `gopios` to invoke `dag dev sync-shells` post-installation for created users.
+   - Updated `build.sh` Go compiler discovery to locate Go binaries in PATH or Nix user/system profiles when compiling DAG.
+   - Synced compiled DAG binary to `/usr/local/bin/dag`, `/usr/bin/dag`, and `gopios/src/usr/bin/dag`.
+4. Verification:
+   - Tested `dag get go` and `dag get nodejs` on host. Verified `go version` (go1.26.7) and `node -v` (v24.20.0), `npm -v` (11.19.0) resolve immediately across fish, bash, and zsh.

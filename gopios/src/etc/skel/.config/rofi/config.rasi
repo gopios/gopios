@@ -1,0 +1,126 @@
+configuration {
+    modi:                       "drun,run,window";
+    show-icons:                 true;
+    display-drun:               " ";
+    display-run:                " ";
+    display-window:             " ";
+    drun-display-format:        "{name}";
+    font:                       "JetBrainsMono Nerd Font 11";
+}
+
+* {
+    bg:                         #1e1e2e;
+    bg-alt:                     #313244;
+    fg:                         #cdd6f4;
+    fg-dim:                     #a6adc8;
+    accent:                     #89b4fa;
+    accent-hover:               #b4befe;
+    border-col:                 #89b4fa;
+    background-color:           transparent;
+    text-color:                 @fg;
+    margin:                     0;
+    padding:                    0;
+}
+
+window {
+    width:                      620px;
+    height:                     460px;
+    background-color:           @bg;
+    border:                     2px solid;
+    border-color:               @accent;
+    border-radius:              14px;
+    padding:                    16px;
+    location:                   center;
+    anchor:                     center;
+}
+
+mainbox {
+    spacing:                    12px;
+    children:                   [ inputbar, listview ];
+    background-color:           transparent;
+}
+
+inputbar {
+    spacing:                    10px;
+    padding:                    10px 14px;
+    background-color:           @bg-alt;
+    border-radius:              10px;
+    children:                   [ prompt, entry ];
+}
+
+prompt {
+    font:                       "JetBrainsMono Nerd Font Bold 12";
+    text-color:                 @accent;
+    vertical-align:             0.5;
+}
+
+entry {
+    placeholder:                "Search applications...";
+    placeholder-color:          @fg-dim;
+    text-color:                 @fg;
+    vertical-align:             0.5;
+}
+
+listview {
+    lines:                      8;
+    columns:                    1;
+    spacing:                    6px;
+    cycle:                      true;
+    dynamic:                    true;
+    scrollbar:                  false;
+    background-color:           transparent;
+}
+
+element {
+    padding:                    8px 12px;
+    spacing:                    12px;
+    border-radius:              8px;
+    cursor:                     pointer;
+    background-color:           transparent;
+    text-color:                 @fg;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:           transparent;
+    text-color:                 @fg;
+}
+
+element selected.normal {
+    background-color:           @accent;
+    text-color:                 #11111b;
+}
+
+element normal.active,
+element alternate.active {
+    background-color:           transparent;
+    text-color:                 @accent;
+}
+
+element selected.active {
+    background-color:           @accent;
+    text-color:                 #11111b;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color:           transparent;
+    text-color:                 #f38ba8;
+}
+
+element selected.urgent {
+    background-color:           #f38ba8;
+    text-color:                 #11111b;
+}
+
+element-icon {
+    size:                       26px;
+    vertical-align:             0.5;
+    background-color:           transparent;
+}
+
+element-text {
+    vertical-align:             0.5;
+    text-color:                 inherit;
+    font:                       "JetBrainsMono Nerd Font 11";
+}

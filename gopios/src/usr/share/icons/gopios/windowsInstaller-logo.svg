@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 540" width="540" height="540">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e2430"/>
+      <stop offset="100%" stop-color="#0f131a"/>
+    </linearGradient>
+    <linearGradient id="winTL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#29b6f6"/>
+      <stop offset="100%" stop-color="#0288d1"/>
+    </linearGradient>
+    <linearGradient id="winTR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4fc3f7"/>
+      <stop offset="100%" stop-color="#039be5"/>
+    </linearGradient>
+    <linearGradient id="winBL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#039be5"/>
+      <stop offset="100%" stop-color="#0277bd"/>
+    </linearGradient>
+    <linearGradient id="winBR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0288d1"/>
+      <stop offset="100%" stop-color="#01579b"/>
+    </linearGradient>
+    <filter id="tileGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0288d1" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Dark Slate Squircle Background matching GopiOS style -->
+  <rect x="20" y="20" width="500" height="500" rx="110" ry="110" fill="url(#bgGrad)" stroke="#303848" stroke-width="4"/>
+
+  <!-- Four Windows 11 Tiles with Glow -->
+  <g filter="url(#tileGlow)">
+    <!-- Top-Left Tile -->
+    <rect x="115" y="115" width="138" height="138" rx="16" ry="16" fill="url(#winTL)"/>
+    <!-- Top-Right Tile -->
+    <rect x="287" y="115" width="138" height="138" rx="16" ry="16" fill="url(#winTR)"/>
+    <!-- Bottom-Left Tile -->
+    <rect x="115" y="287" width="138" height="138" rx="16" ry="16" fill="url(#winBL)"/>
+    <!-- Bottom-Right Tile -->
+    <rect x="287" y="287" width="138" height="138" rx="16" ry="16" fill="url(#winBR)"/>
+  </g>
+</svg>

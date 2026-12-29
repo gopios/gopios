@@ -1,0 +1,56 @@
+#!/bin/bash
+# GopiOS Hybrid GPU Passthrough Priority Generator
+# When a VM has BOTH a real passed-through GPU (e.g. AMD RX 550 via amdgpu) AND
+# a virtual QEMU display adapter (e.g. virtio-gpu), instruct Wayland compositors
+# (KWin, Hyprland/Aquamarine, wlroots) and Mesa to render on the hardware GPU
+# first while still scanning out to the virtual GTK window / physical outputs.
+#
+# On bare-metal systems (no virtual VM GPU) or single-GPU VMs (--gpu-only or
+# virtio-only), this generator emits nothing and leaves defaults untouched.
+
+[ -n "${KWIN_DRM_DEVICES:-}" ] && exit 0
+
+hw_cards=()
+virt_cards=()
+first_hw_pci=""
+first_hw_drv=""
+
+for card_dir in /sys/class/drm/card[0-9]*; do
+    [ -d "$card_dir" ] || continue
+    card_name="${card_dir##*/}"
+    case "$card_name" in
+        *-*) continue ;;
+    esac
+    [ -e "/dev/dri/$card_name" ] || continue
+    [ -L "$card_dir/device/driver" ] || continue
+
+    drv=$(basename "$(readlink "$card_dir/device/driver")")
+    case "$drv" in
+        amdgpu|radeon|nvidia|nouveau|i915|xe)
+            hw_cards+=("/dev/dri/$card_name")
+            if [ -z "$first_hw_pci" ] && [ -L "$card_dir/device" ]; then
+                first_hw_pci=$(basename "$(readlink "$card_dir/device")")
+                first_hw_drv="$drv"
+            fi
+            ;;
+        virtio-pci|bochs-drm|qxl|cirrus|vmwgfx|vboxvideo)
+            virt_cards+=("/dev/dri/$card_name")
+            ;;
+    esac
+done
+
+# Only apply when BOTH a hardware GPU and a virtual VM display adapter coexist
+if [ ${#hw_cards[@]} -gt 0 ] && [ ${#virt_cards[@]} -gt 0 ]; then
+    all_cards=("${hw_cards[@]}" "${virt_cards[@]}")
+    drm_list=$(IFS=:; echo "${all_cards[*]}")
+    echo "KWIN_DRM_DEVICES=$drm_list"
+    echo "AQ_DRM_DEVICES=$drm_list"
+    echo "WLR_DRM_DEVICES=$drm_list"
+    if [ "$first_hw_drv" = "nvidia" ]; then
+        [ -z "${__NV_PRIME_RENDER_OFFLOAD:-}" ] && echo "__NV_PRIME_RENDER_OFFLOAD=1"
+        [ -z "${__GLX_VENDOR_LIBRARY_NAME:-}" ] && echo "__GLX_VENDOR_LIBRARY_NAME=nvidia"
+        [ -z "${__VK_LAYER_NV_optimus:-}" ] && echo "__VK_LAYER_NV_optimus=NVIDIA_only"
+    elif [ -z "${DRI_PRIME:-}" ] && [ -n "$first_hw_pci" ]; then
+        echo "DRI_PRIME=pci-${first_hw_pci//[:.]/_}"
+    fi
+fi

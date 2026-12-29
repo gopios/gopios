@@ -1,0 +1,2 @@
+Serial Console & Diagnostics:
+Added console=ttyS0,115200 to boot entries and updated test-vbox.sh with UART logging (/tmp/vm_serial.log) and SSH port forwarding (localhost:2222 -> guest:22).

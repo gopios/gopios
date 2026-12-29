@@ -1,0 +1,24 @@
+Pacstrap Conflict (hyprland-share-picker) & PGP Key Import Resolution:
+
+Root Cause & Problem:
+1. When executing `sudo ./build.sh`, pacstrap failed during the transaction commit with:
+   "error: failed to commit transaction (conflicting files)
+    xdg-desktop-portal-hyprland: /tmp/gopios/work/x86_64/airootfs/usr/bin/hyprland-share-picker exists in filesystem
+    Errors occurred, no packages were upgraded."
+2. Prior to package installation, `mkarchiso` executes `_make_custom_airootfs`, which copies all files from `$OS/airootfs/` into `/tmp/gopios/work/x86_64/airootfs/`.
+   Because `fs/fsRoot/airootfs/usr/bin/hyprland-share-picker` existed and `build.sh` copied `hyprland-share-picker` directly into `$OS/airootfs/usr/bin/`, the binary was present on disk before `pacstrap` ran.
+   Even though `NoExtract = ... usr/bin/hyprland-share-picker` was present in `pacman.conf`, ALPM conflict detection evaluates all package files against existing unowned filesystem objects prior to extraction. Since the file was untracked in the newly initialized target DB, `pacman` aborted due to file collision.
+3. During package installation, `pacman` also halted with interactive PGP key import prompts:
+   ":: Import PGP key 139B09DA5BF0D338, "David Runge <dvzrv@archlinux.org>"? [Y/n]"
+   ":: Import PGP key F22FB1D78A77AEAB, "Giancarlo Razzolini <grazzolini@archlinux.org>"? [Y/n]"
+   This occurred because `pacmanLocalHost.conf` defined `SigLevel = Required DatabaseOptional` in `[options]` and `SigLevel = Optional TrustAll` on repositories, causing pacstrap to verify package signatures against the host keyring (where keys lacked established master trust or were unimported).
+
+Resolution & Fixes:
+1. Hyprland Share Picker Staging via gopios_src Overlay:
+   - Removed `fs/fsRoot/airootfs/usr/bin/hyprland-share-picker` so `rsync fs/fsRoot/` does not place it into `$OS/airootfs/usr/bin/`.
+   - Updated `build.sh` to stage `hyprland-share-picker` exclusively into `$OS/airootfs/root/gopios_src/usr/bin/hyprland-share-picker` with mode 0755, and explicitly ensured `rm -f "$OS/airootfs/usr/bin/hyprland-share-picker"` before `mkarchiso` starts (matching the pattern used for `dag`).
+   - `customize_airootfs.sh` automatically overlays `/root/gopios_src/.` onto `/` post-pacstrap and enforces `chmod 755 /usr/bin/hyprland-share-picker`, ensuring the custom Qt 6.10-compatible binary cleanly supersedes the repository binary without pacstrap conflicts.
+   - Removed `/usr/bin/hyprland-share-picker` from `file_permissions` in `fs/fsRoot/profiledef.sh` to prevent warnings during `_make_custom_airootfs`.
+2. Pacman Local Host Configuration & PGP Key Resolution:
+   - Set `SigLevel = Never` and `LocalFileSigLevel = Never` in `[options]` and all repository sections (`[core]`, `[extra]`, `[gopi_extra]`, `[multilib]`) in `pacmanLocalHost.conf`.
+   - This eliminates interactive PGP key import prompts and signature verification hangs during local ISO compilation and package resolution (`genPak.sh` / `build.sh`).

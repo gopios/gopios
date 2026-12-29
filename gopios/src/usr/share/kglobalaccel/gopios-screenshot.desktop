@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=GopiOS Screenshot
+Comment=GopiOS unified screenshot shortcuts
+Icon=camera-photo
+Actions=AreaCopy;MonitorSave;ActiveCopySave;AllMonitorsCopySave;
+StartupNotify=false
+X-KDE-GlobalShortcutType=Service
+
+[Desktop Action AreaCopy]
+Name=Select Area (Copy to Clipboard)
+Exec=/usr/local/bin/gopios-screenshot area
+X-KDE-Shortcuts=Print
+
+[Desktop Action MonitorSave]
+Name=Active Monitor (Save to File)
+Exec=/usr/local/bin/gopios-screenshot output
+X-KDE-Shortcuts=Meta+Print
+
+[Desktop Action ActiveCopySave]
+Name=Active Window (Copy and Save)
+Exec=/usr/local/bin/gopios-screenshot active
+X-KDE-Shortcuts=Ctrl+Shift+Print
+
+[Desktop Action AllMonitorsCopySave]
+Name=All Monitors (Copy and Save)
+Exec=/usr/local/bin/gopios-screenshot screen
+X-KDE-Shortcuts=Ctrl+Shift+Meta+Print

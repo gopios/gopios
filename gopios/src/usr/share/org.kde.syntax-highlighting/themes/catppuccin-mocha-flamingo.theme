@@ -1,0 +1,698 @@
+{
+    "custom-styles": {
+        "Alerts": {
+            "Alert Level 1": {
+                "background-color": "#f38ba8",
+                "selected-text-color": "#11111b",
+                "text-color": "#11111b"
+            },
+            "Alert Level 2": {
+                "background-color": "#f9e2af",
+                "selected-text-color": "#11111b",
+                "text-color": "#11111b"
+            },
+            "Alert Level 3": {
+                "background-color": "#a6e3a1",
+                "selected-text-color": "#11111b",
+                "text-color": "#11111b"
+            }
+        },
+        "Bash": {
+            "Backquote": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Builtin": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Command": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Control": {
+                "selected-text-color": "#cdd6f4",
+                "text-color": "#cdd6f4"
+            },
+            "Dollar Prefix": {
+                "italic": true,
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            },
+            "Function": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Here-Doc": {
+                "selected-text-color": "#f5e0dc",
+                "text-color": "#f5e0dc"
+            },
+            "Here-Doc Target": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Parameter Expansion": {
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            },
+            "Redirection": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "String SingleQ": {
+                "selected-text-color": "#a6e3a1",
+                "text-color": "#a6e3a1"
+            },
+            "String Transl": {
+                "selected-text-color": "#a6e3a1",
+                "text-color": "#a6e3a1"
+            },
+            "Variable": {
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            }
+        },
+        "CMake": {
+            "Commands": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "False Special Arg": {
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            },
+            "Internal Name": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Named Args": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Standard Args": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "True Special Arg": {
+                "selected-text-color": "#a6e3a1",
+                "text-color": "#a6e3a1"
+            },
+            "Variable": {
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            }
+        },
+        "CSS": {
+            "At Rule": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Class": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "ID": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Important": {
+                "bold": true,
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            },
+            "Media Query": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Property": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Pseudo Class": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Pseudo Element": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Selector": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Unit": {
+                "selected-text-color": "#eba0ac",
+                "text-color": "#eba0ac"
+            },
+            "Value": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Variable": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "C++": {
+            "Expression Alternative": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Raw String Delimiter": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Standard Attribute": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Standard Concept": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "UDL Numeric Operator": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "UDL String Operator": {
+                "selected-text-color": "#a6e3a1",
+                "text-color": "#a6e3a1"
+            }
+        },
+        "Diff": {
+            "Added line": {
+                "selected-text-color": "#a6e3a1",
+                "text-color": "#a6e3a1"
+            },
+            "Changed line (old)": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Chunk header": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Differences file": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Differences file (new)": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Differences file (old)": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Header": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Removed line": {
+                "selected-text-color": "#f38ba8",
+                "text-color": "#f38ba8"
+            }
+        },
+        "Dockerfile": {
+            "Directives": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Instructions": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Stage": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            }
+        },
+        "Fortran": {
+            "Format spec": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Intrinsic Functions": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Logical operator": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Predefined and format spec": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Relational operator": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            }
+        },
+        "GLSL": {
+            "Builtin Functions": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Builtin Types": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Builtin Variables": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            }
+        },
+        "Go": {
+            "Channel Operations": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Predeclared Builtins": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Predeclared Types": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            }
+        },
+        "HTML": {
+            "Attribute": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Doctype": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Element": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Entity": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Name": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "INI Files": {
+            "Assignment": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Section": {
+                "bold": true,
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "ISO C++": {
+            "Standard Concept": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            }
+        },
+        "Intel x86 (NASM)": {
+            "Registers": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            }
+        },
+        "Java": {
+            "Annotation": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            }
+        },
+        "JavaScript": {
+            "Built-in Objects": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Function (Built-in)": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Function Declaration": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Module": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Object Member": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Object Method (Built-in)": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "Json": {
+            "Property Name": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "Kotlin": {
+            "Built-in Classes": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Raw String Delimiter": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            }
+        },
+        "Lua": {
+            "Builtin": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Special Variables": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            }
+        },
+        "Markdown": {
+            "Header": {
+                "bold": true,
+                "selected-text-color": "#f2cdcd",
+                "text-color": "#f2cdcd"
+            },
+            "Link": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Reference": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            }
+        },
+        "PHP/PHP": {
+            "Built-in Function": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Classes": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Constructs": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Control Structures": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Magic Constants": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Magic Methods": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "Python": {
+            "Builtin function": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Special Variable": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "String Substitution": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            }
+        },
+        "Rust": {
+            "Lifetime": {
+                "italic": true,
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Macro": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Trait": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Type": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            }
+        },
+        "SQL": {
+            "Data Type": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            },
+            "Functions": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "TOML": {
+            "Key": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        },
+        "TypeScript": {
+            "Built-in Objects": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Function (Built-in)": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Module": {
+                "selected-text-color": "#fab387",
+                "text-color": "#fab387"
+            },
+            "Object Member": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Reserved Type Names": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Types": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            }
+        },
+        "XML": {
+            "Attribute": {
+                "selected-text-color": "#f9e2af",
+                "text-color": "#f9e2af"
+            },
+            "Element": {
+                "selected-text-color": "#cba6f7",
+                "text-color": "#cba6f7"
+            },
+            "Entity": {
+                "selected-text-color": "#89dceb",
+                "text-color": "#89dceb"
+            }
+        },
+        "YAML": {
+            "Attribute": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            },
+            "Key": {
+                "selected-text-color": "#89b4fa",
+                "text-color": "#89b4fa"
+            }
+        }
+    },
+    "editor-colors": {
+        "BackgroundColor": "#1e1e2e",
+        "BracketMatching": "#40f2cdcd",
+        "CodeFolding": "#26f2cdcd",
+        "CurrentLine": "#66313244",
+        "CurrentLineNumber": "#f2cdcd",
+        "IconBorder": "#1e1e2e",
+        "IndentationLine": "#313244",
+        "LineNumbers": "#6c7086",
+        "MarkBookmark": "#f2cdcd",
+        "MarkBreakpointActive": "#f5c2e7",
+        "MarkBreakpointDisabled": "#6c7086",
+        "MarkBreakpointReached": "#a6e3a1",
+        "MarkError": "#f38ba8",
+        "MarkExecution": "#9399b2",
+        "MarkWarning": "#fab387",
+        "ModifiedLines": "#fab387",
+        "ReplaceHighlight": "#59a6e3a1",
+        "SavedLines": "#a6e3a1",
+        "SearchHighlight": "#59f2cdcd",
+        "Separator": "#11111b",
+        "SpellChecking": "#eba0ac",
+        "TabMarker": "#313244",
+        "TemplateBackground": "#585b70",
+        "TemplateFocusedPlaceholder": "#f2cdcd",
+        "TemplatePlaceholder": "#74c7ec",
+        "TemplateReadOnlyPlaceholder": "#eba0ac",
+        "TextSelection": "#66f2cdcd",
+        "WordWrapMarker": "#585b70"
+    },
+    "metadata": {
+        "copyright": [
+            "SPDX-FileCopyrightText: 2021-2026 Catppuccin Org",
+            "SPDX-FileCopyrightText: 2026 GopiOS Developers"
+        ],
+        "license": "SPDX-License-Identifier: MIT",
+        "name": "Catppuccin Mocha Flamingo",
+        "revision": 1
+    },
+    "text-styles": {
+        "Alert": {
+            "bold": true,
+            "selected-text-color": "#f38ba8",
+            "text-color": "#f38ba8"
+        },
+        "Annotation": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "Attribute": {
+            "selected-text-color": "#89b4fa",
+            "text-color": "#89b4fa"
+        },
+        "BaseN": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "BuiltIn": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "Char": {
+            "selected-text-color": "#f5e0dc",
+            "text-color": "#f5e0dc"
+        },
+        "Comment": {
+            "italic": true,
+            "selected-text-color": "#6c7086",
+            "text-color": "#6c7086"
+        },
+        "CommentVar": {
+            "italic": true,
+            "selected-text-color": "#eba0ac",
+            "text-color": "#eba0ac"
+        },
+        "Constant": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "ControlFlow": {
+            "bold": true,
+            "selected-text-color": "#cba6f7",
+            "text-color": "#cba6f7"
+        },
+        "DataType": {
+            "selected-text-color": "#f9e2af",
+            "text-color": "#f9e2af"
+        },
+        "DecVal": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "Documentation": {
+            "italic": true,
+            "selected-text-color": "#a6adc8",
+            "text-color": "#a6adc8"
+        },
+        "Error": {
+            "selected-text-color": "#f38ba8",
+            "text-color": "#f38ba8",
+            "underline": true
+        },
+        "Extension": {
+            "bold": true,
+            "selected-text-color": "#89b4fa",
+            "text-color": "#89b4fa"
+        },
+        "Float": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "Function": {
+            "selected-text-color": "#89b4fa",
+            "text-color": "#89b4fa"
+        },
+        "Import": {
+            "selected-text-color": "#f2cdcd",
+            "text-color": "#f2cdcd"
+        },
+        "Information": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "Keyword": {
+            "bold": true,
+            "selected-text-color": "#cba6f7",
+            "text-color": "#cba6f7"
+        },
+        "Normal": {
+            "selected-text-color": "#cdd6f4",
+            "text-color": "#cdd6f4"
+        },
+        "Operator": {
+            "selected-text-color": "#89dceb",
+            "text-color": "#89dceb"
+        },
+        "Others": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        },
+        "Preprocessor": {
+            "selected-text-color": "#f5c2e7",
+            "text-color": "#f5c2e7"
+        },
+        "RegionMarker": {
+            "italic": true,
+            "selected-text-color": "#6c7086",
+            "text-color": "#6c7086"
+        },
+        "SpecialChar": {
+            "selected-text-color": "#f5c2e7",
+            "text-color": "#f5c2e7"
+        },
+        "SpecialString": {
+            "selected-text-color": "#f38ba8",
+            "text-color": "#f38ba8"
+        },
+        "String": {
+            "selected-text-color": "#a6e3a1",
+            "text-color": "#a6e3a1"
+        },
+        "Variable": {
+            "selected-text-color": "#f5c2e7",
+            "text-color": "#f5c2e7"
+        },
+        "VerbatimString": {
+            "selected-text-color": "#f38ba8",
+            "text-color": "#f38ba8"
+        },
+        "Warning": {
+            "selected-text-color": "#fab387",
+            "text-color": "#fab387"
+        }
+    }
+}

@@ -1,0 +1,11 @@
+Installer Disk Partitioning & LUKS Formatting Resolution:
+Resolved GopiOS installer failing right after creating GPT partitions.
+Diagnosed two root causes in install.sh:
+1. When disk encryption was chosen, cryptsetup luksFormat was passed an invalid option (`--verify-passphrase=no: option does not take an argument`), crashing the installation script under `set -e`.
+2. Partition naming was restricted to hardcoded nvme/mmcblk checks, and lacked kernel partition re-reading (`partprobe` / `udevadm settle`) and device node ready wait loops before formatting and mounting.
+
+Fixed by:
+- Updating partition naming to regex `[[ "$DRIVE" =~ [0-9]$ ]]` supporting all device types (sda, vda, nvme, loop, etc.).
+- Using standard batch passphrase input (`-d -`) for both `cryptsetup luksFormat` and `cryptsetup open`.
+- Adding `swapoff -a`, `partprobe`, and `udevadm settle` device wait loops for partition block nodes and `/dev/mapper/cryptroot`.
+- Redirecting subshell error streams to `/tmp/install.log` and surfacing the log tail in the failure dialog so any future errors are immediately visible.

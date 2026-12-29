@@ -1,0 +1,482 @@
+#!/bin/bash
+# ==============================================================================
+# GopiOS Windows Installer & Subsystem Manager
+# High-performance KVM-accelerated Windows container management via Podman
+# Powered by docker.io/dockur/windows
+# ==============================================================================
+
+set -e
+
+CONTAINER_NAME="gopios-windows"
+IMAGE_NAME="docker.io/dockur/windows"
+VOLUME_NAME="gopios_win_data"
+WEB_PORT="8006"
+RDP_PORT="3389"
+APP_TITLE="Windows Installer (GopiOS)"
+
+# Determine UI mode (GUI via kdialog or CLI)
+USE_GUI=0
+if [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ]; then
+    if command -v kdialog &>/dev/null; then
+        USE_GUI=1
+    fi
+fi
+
+if [ "$1" = "--cli" ]; then
+    USE_GUI=0
+    shift
+fi
+
+# ------------------------------------------------------------------------------
+# UI Helpers
+# ------------------------------------------------------------------------------
+
+msg() {
+    local text="$1"
+    if [ "$USE_GUI" -eq 1 ]; then
+        kdialog --title "$APP_TITLE" --msgbox "$text"
+    else
+        echo -e "\n=== $APP_TITLE ===\n$text\n"
+    fi
+}
+
+error_msg() {
+    local text="$1"
+    if [ "$USE_GUI" -eq 1 ]; then
+        kdialog --title "$APP_TITLE" --error "$text"
+    else
+        echo -e "\n[ERROR] $text\n" >&2
+    fi
+}
+
+yesno() {
+    local text="$1"
+    if [ "$USE_GUI" -eq 1 ]; then
+        kdialog --title "$APP_TITLE" --yesno "$text"
+        return $?
+    else
+        read -rp "$text [y/N]: " ans
+        [[ "$ans" =~ ^[Yy]$ ]] && return 0 || return 1
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Pre-flight Checks
+# ------------------------------------------------------------------------------
+
+check_prerequisites() {
+    if ! command -v podman &>/dev/null; then
+        error_msg "Podman is not installed!\nPlease install it by running: sudo pacman -S podman"
+        exit 1
+    fi
+
+    if [ ! -e /dev/kvm ]; then
+        error_msg "/dev/kvm is not detected!\n\nHardware virtualization (VT-x or AMD-V) is required to run Windows.\nPlease ensure virtualization is enabled in your BIOS/UEFI settings."
+        exit 1
+    fi
+
+    if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+        if [ "$USE_GUI" -eq 1 ]; then
+            kdialog --title "$APP_TITLE" --sorry "Permission denied on /dev/kvm.\nAdding your user ($USER) to the 'kvm' group is required.\nRun: sudo usermod -aG kvm $USER and log in again."
+        else
+            echo "Permission denied on /dev/kvm. Please run: sudo usermod -aG kvm $USER" >&2
+        fi
+        exit 1
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Container State
+# ------------------------------------------------------------------------------
+
+get_state() {
+    if ! podman container exists "$CONTAINER_NAME" 2>/dev/null; then
+        echo "none"
+    elif [ "$(podman inspect -f '{{.State.Running}}' "$CONTAINER_NAME" 2>/dev/null)" = "true" ]; then
+        echo "running"
+    else
+        echo "stopped"
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Actions
+# ------------------------------------------------------------------------------
+
+open_browser() {
+    local url="http://localhost:$WEB_PORT"
+    echo "Opening Windows interface at $url..."
+    if command -v xdg-open &>/dev/null; then
+        xdg-open "$url" 2>/dev/null || true
+    elif command -v chromium &>/dev/null; then
+        chromium "$url" 2>/dev/null || true
+    elif command -v google-chrome &>/dev/null; then
+        google-chrome "$url" 2>/dev/null || true
+    fi
+}
+
+create_desktop_launcher() {
+    local launcher_dir="$HOME/.local/share/applications"
+    mkdir -p "$launcher_dir"
+    cat << 'EOF_DESKTOP' > "$launcher_dir/Windows.desktop"
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Windows
+GenericName=Windows Virtual Desktop
+Comment=Launch Windows Subsystem in Browser (http://localhost:8006)
+Exec=/usr/bin/windows-installer open
+Icon=/usr/share/icons/gopios/windowsInstaller-logo.png
+Terminal=false
+StartupNotify=true
+Categories=System;Utility;
+Keywords=windows;win11;vm;container;subsystem;
+EOF_DESKTOP
+    chmod 755 "$launcher_dir/Windows.desktop" 2>/dev/null || true
+}
+
+action_open() {
+    check_prerequisites
+    local state
+    state=$(get_state)
+
+    if [ "$state" = "none" ]; then
+        msg "Windows is not yet installed. Launching the installation wizard..."
+        action_install
+        return
+    elif [ "$state" = "stopped" ]; then
+        echo "==> Starting $CONTAINER_NAME container..."
+        podman start "$CONTAINER_NAME" >/dev/null
+        if command -v notify-send &>/dev/null; then
+            notify-send "Windows" "Windows container is starting up..."
+        fi
+    fi
+
+    open_browser
+}
+
+action_start() {
+    check_prerequisites
+    local state
+    state=$(get_state)
+
+    if [ "$state" = "none" ]; then
+        action_install
+        return
+    elif [ "$state" = "running" ]; then
+        msg "Windows is already running!\nOpening in your browser at http://localhost:$WEB_PORT..."
+        open_browser
+        return
+    fi
+
+    echo "==> Starting Windows container..."
+    podman start "$CONTAINER_NAME"
+    if command -v notify-send &>/dev/null; then
+        notify-send "Windows" "Windows is starting at http://localhost:$WEB_PORT"
+    fi
+    open_browser
+}
+
+action_stop() {
+    local state
+    state=$(get_state)
+    if [ "$state" != "running" ]; then
+        msg "Windows container is not running."
+        return
+    fi
+
+    echo "==> Stopping Windows container gracefully..."
+    podman stop -t 120 "$CONTAINER_NAME"
+    msg "Windows has been safely stopped."
+}
+
+action_restart() {
+    local state
+    state=$(get_state)
+    if [ "$state" = "none" ]; then
+        msg "Windows is not installed."
+        return
+    fi
+
+    echo "==> Restarting Windows container..."
+    podman restart -t 120 "$CONTAINER_NAME"
+    open_browser
+}
+
+action_logs() {
+    local state
+    state=$(get_state)
+    if [ "$state" = "none" ]; then
+        msg "Windows container does not exist."
+        return
+    fi
+
+    if [ "$USE_GUI" -eq 1 ] && command -v konsole &>/dev/null; then
+        konsole --noclose -e podman logs -f "$CONTAINER_NAME" &
+    elif [ "$USE_GUI" -eq 1 ] && command -v kitty &>/dev/null; then
+        kitty -e podman logs -f "$CONTAINER_NAME" &
+    else
+        podman logs -f "$CONTAINER_NAME"
+    fi
+}
+
+action_delete() {
+    local state
+    state=$(get_state)
+    if [ "$state" = "none" ]; then
+        msg "Windows is not currently installed."
+        return
+    fi
+
+    if ! yesno "Are you sure you want to remove the Windows container?\n\nThis will terminate the virtual machine."; then
+        return
+    fi
+
+    echo "==> Stopping and removing $CONTAINER_NAME..."
+    podman stop -t 5 "$CONTAINER_NAME" 2>/dev/null || true
+    podman rm -f "$CONTAINER_NAME" 2>/dev/null || true
+
+    if yesno "Would you also like to delete all saved Windows disk data and files ($VOLUME_NAME)?\n\nChoose 'No' if you plan to reinstall and want to keep your files."; then
+        echo "==> Deleting volume $VOLUME_NAME..."
+        podman volume rm -f "$VOLUME_NAME" 2>/dev/null || true
+    fi
+
+    rm -f "$HOME/.local/share/applications/Windows.desktop"
+    msg "Windows container has been successfully removed."
+}
+
+action_install() {
+    check_prerequisites
+    local state
+    state=$(get_state)
+    if [ "$state" = "running" ]; then
+        msg "Windows is already installed and running!\nAccess it at http://localhost:$WEB_PORT"
+        open_browser
+        return
+    elif [ "$state" = "stopped" ]; then
+        if yesno "A Windows container already exists but is currently stopped.\n\nWould you like to start it now?"; then
+            action_start
+        fi
+        return
+    fi
+
+    local TOTAL_MEM_MB
+    TOTAL_MEM_MB=$(awk '/MemTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo 2>/dev/null || echo 4096)
+    local WIN_VER="11"
+    local WIN_RAM="2G"
+    if [ "$TOTAL_MEM_MB" -ge 7500 ]; then
+        WIN_RAM="4G"
+    fi
+    local WIN_CORES="2"
+
+    if [ "$USE_GUI" -eq 1 ]; then
+        WIN_VER=$(kdialog --title "$APP_TITLE - Select Edition" --menu \
+            "Choose the Windows version you want to install:" \
+            "11" "Windows 11 Pro (Modern, Full Features - Recommended)" \
+            "10" "Windows 10 Pro (Fast & Lightweight)" \
+            "tiny11" "Tiny11 (Stripped, Minimal Resource Usage)" \
+            "7" "Windows 7 Ultimate (Legacy Compatibility)") || return
+
+        if [ "$TOTAL_MEM_MB" -lt 6000 ]; then
+            WIN_RAM=$(kdialog --title "$APP_TITLE - RAM Allocation" --menu \
+                "Host has ${TOTAL_MEM_MB} MB total RAM. Choose RAM allocated to Windows:" \
+                "2G" "2 GB RAM (Recommended for <=4GB host)" \
+                "1G" "1 GB RAM (Minimal / Tiny11 / Win7)" \
+                "4G" "4 GB RAM (May cause OOM on this host)") || return
+        else
+            WIN_RAM=$(kdialog --title "$APP_TITLE - RAM Allocation" --menu \
+                "Host has ${TOTAL_MEM_MB} MB total RAM. Choose RAM allocated to Windows:" \
+                "4G" "4 GB RAM (Recommended for 8GB+ host)" \
+                "6G" "6 GB RAM (Balanced for 16GB+ host)" \
+                "8G" "8 GB RAM (Maximum performance for 16GB+ host)" \
+                "2G" "2 GB RAM (Low memory systems)") || return
+        fi
+
+        WIN_CORES=$(kdialog --title "$APP_TITLE - CPU Allocation" --menu \
+            "Choose CPU cores allocated to Windows:" \
+            "2" "2 CPU Cores (Recommended standard)" \
+            "4" "4 CPU Cores (Fast multitasking)") || return
+
+        local SUMMARY="Ready to install Windows Subsystem:\n\n"
+        SUMMARY+="• Edition: Windows $WIN_VER\n"
+        SUMMARY+="• RAM: $WIN_RAM\n"
+        SUMMARY+="• CPU Cores: $WIN_CORES\n"
+        SUMMARY+="• Storage: Dynamic container volume ($VOLUME_NAME)\n"
+        SUMMARY+="• Web Access: http://localhost:$WEB_PORT\n"
+        SUMMARY+="• RDP Port: localhost:$RDP_PORT\n\n"
+        SUMMARY+="Microsoft's installation image will be downloaded automatically.\nProceed with installation?"
+
+        if ! kdialog --title "$APP_TITLE - Confirm Installation" --yesno "$SUMMARY"; then
+            return
+        fi
+    else
+        echo "Select Windows Version:"
+        echo "  1) Windows 11 Pro [Default]"
+        echo "  2) Windows 10 Pro"
+        echo "  3) Tiny11"
+        echo "  4) Windows 7"
+        read -rp "Enter choice [1-4, default 1]: " v_choice
+        case "$v_choice" in
+            2) WIN_VER="10" ;;
+            3) WIN_VER="tiny11" ;;
+            4) WIN_VER="7" ;;
+            *) WIN_VER="11" ;;
+        esac
+
+        read -rp "Enter RAM allocation [default $WIN_RAM, host has ${TOTAL_MEM_MB}MB]: " r_choice
+        WIN_RAM="${r_choice:-$WIN_RAM}"
+
+        read -rp "Enter CPU cores [default 2]: " c_choice
+        WIN_CORES="${c_choice:-2}"
+    fi
+
+    echo "==> Creating and starting Windows container..."
+    echo "    Image:     $IMAGE_NAME"
+    echo "    Version:   $WIN_VER"
+    echo "    RAM:       $WIN_RAM"
+    echo "    Cores:     $WIN_CORES"
+
+    local TUN_ARGS=()
+    if [ -e /dev/net/tun ]; then
+        TUN_ARGS=(--device /dev/net/tun)
+    fi
+
+    podman run -d \
+        --name "$CONTAINER_NAME" \
+        --device /dev/kvm \
+        "${TUN_ARGS[@]}" \
+        --stop-timeout 120 \
+        -p "127.0.0.1:$WEB_PORT:8006" \
+        -p "127.0.0.1:$RDP_PORT:3389" \
+        --cap-add NET_ADMIN \
+        -e VERSION="$WIN_VER" \
+        -e RAM_SIZE="$WIN_RAM" \
+        -e CPU_CORES="$WIN_CORES" \
+        -v "$VOLUME_NAME:/storage" \
+        "$IMAGE_NAME"
+
+    create_desktop_launcher
+
+    local startup_msg="Windows is now booting in the background!\n\n"
+    startup_msg+="• Automated installation will complete in ~3-5 minutes.\n"
+    startup_msg+="• Web Interface: http://localhost:$WEB_PORT\n"
+    startup_msg+="• A 'Windows' application launcher has been added to your menu.\n\n"
+    startup_msg+="Opening http://localhost:$WEB_PORT now..."
+
+    msg "$startup_msg"
+    open_browser
+}
+
+# ------------------------------------------------------------------------------
+# Interactive Menu
+# ------------------------------------------------------------------------------
+
+interactive_menu() {
+    check_prerequisites
+    local state
+    state=$(get_state)
+
+    if [ "$state" = "none" ]; then
+        action_install
+        return
+    fi
+
+    if [ "$USE_GUI" -eq 1 ]; then
+        local status_label="Stopped"
+        [ "$state" = "running" ] && status_label="Active / Running (http://localhost:$WEB_PORT)"
+
+        local choice
+        if [ "$state" = "running" ]; then
+            choice=$(kdialog --title "$APP_TITLE" --menu \
+                "Windows Subsystem Status: $status_label\nChoose an action:" \
+                "open"    "🌐 Open Windows in Web Browser (http://localhost:$WEB_PORT)" \
+                "logs"    "📜 View Boot & Installation Console Logs" \
+                "restart" "🔄 Restart Windows" \
+                "stop"    "⏹️ Stop Windows" \
+                "delete"  "🗑️ Delete / Uninstall Windows Container") || return
+        else
+            choice=$(kdialog --title "$APP_TITLE" --menu \
+                "Windows Subsystem Status: Stopped\nChoose an action:" \
+                "start"   "▶️ Start Windows Subsystem" \
+                "logs"    "📜 View Previous Logs" \
+                "delete"  "🗑️ Delete / Uninstall Windows Container") || return
+        fi
+
+        case "$choice" in
+            open) action_open ;;
+            start) action_start ;;
+            logs) action_logs ;;
+            restart) action_restart ;;
+            stop) action_stop ;;
+            delete) action_delete ;;
+        esac
+    else
+        echo "=== $APP_TITLE ==="
+        echo "Status: $state"
+        echo "1) Start / Open Windows"
+        echo "2) Stop Windows"
+        echo "3) Restart Windows"
+        echo "4) View Logs"
+        echo "5) Delete / Uninstall"
+        echo "6) Exit"
+        read -rp "Select option [1-6]: " cli_opt
+        case "$cli_opt" in
+            1) action_open ;;
+            2) action_stop ;;
+            3) action_restart ;;
+            4) action_logs ;;
+            5) action_delete ;;
+            *) exit 0 ;;
+        esac
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Main Dispatcher
+# ------------------------------------------------------------------------------
+
+case "${1:-}" in
+    start)
+        action_start
+        ;;
+    stop)
+        action_stop
+        ;;
+    restart)
+        action_restart
+        ;;
+    open)
+        action_open
+        ;;
+    logs)
+        action_logs
+        ;;
+    status)
+        echo "Windows Container Status: $(get_state)"
+        ;;
+    delete|remove|uninstall)
+        action_delete
+        ;;
+    install)
+        action_install
+        ;;
+    help|-h|--help)
+        echo "GopiOS Windows Subsystem & Installer"
+        echo "Usage: windows-installer [COMMAND]"
+        echo ""
+        echo "Commands:"
+        echo "  start       Start Windows container and launch browser"
+        echo "  open        Open running Windows session in browser (http://localhost:8006)"
+        echo "  stop        Gracefully stop Windows container"
+        echo "  restart     Restart Windows container"
+        echo "  logs        Follow live console boot logs"
+        echo "  status      Check current container state"
+        echo "  delete      Remove Windows container and optionally data volume"
+        echo "  install     Launch installation wizard"
+        echo ""
+        echo "Running with no arguments launches the interactive KDE GUI dialog."
+        ;;
+    *)
+        interactive_menu
+        ;;
+esac

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GopiOS First Run Setup
+Exec=/bin/bash /opt/gopios-first-setup.sh
+X-KDE-autostart-phase=2
+X-KDE-StartupNotify=false
+NoDisplay=true
+Comment=Set dark mode and touchpad natural scrolling on first login

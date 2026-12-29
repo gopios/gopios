@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=DAG
+Comment=GopiOS Application & Package Manager
+Exec=dag
+Icon=dag
+Terminal=false
+Categories=System;Utility;
+StartupNotify=true
+StartupWMClass=dag

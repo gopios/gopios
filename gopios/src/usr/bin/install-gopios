@@ -1,0 +1,47 @@
+#!/bin/bash
+# GopiOS Live Installer Launcher
+
+# 1. Elevate to root via sudo if not already root
+if [ "$EUID" -ne 0 ]; then
+    exec sudo "$0" "$@"
+fi
+
+# 2. Set terminal environment variables
+if [ -z "$TERM" ] || [ "$TERM" = "unknown" ] || [ "$TERM" = "dumb" ]; then
+    export TERM="xterm-256color"
+fi
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:$PATH"
+
+# 3. Locate the installation script
+INSTALL_SCRIPT=""
+if [ -f /root/install.sh ]; then
+    INSTALL_SCRIPT="/root/install.sh"
+elif [ -f /usr/local/bin/install.sh ]; then
+    INSTALL_SCRIPT="/usr/local/bin/install.sh"
+fi
+
+if [ -z "$INSTALL_SCRIPT" ] || [ ! -f "$INSTALL_SCRIPT" ]; then
+    echo "======================================================="
+    echo " ERROR: /root/install.sh not found!"
+    echo "======================================================="
+    read -rp "Press Enter to exit..."
+    exit 1
+fi
+
+chmod +x "$INSTALL_SCRIPT" 2>/dev/null || true
+
+# 4. Run the installer
+"$INSTALL_SCRIPT" "$@"
+STATUS=$?
+
+# 5. Keep window open if exit code is non-zero so errors are clearly readable
+if [ "$STATUS" -ne 0 ]; then
+    echo ""
+    echo "======================================================="
+    echo " Installer exited with status $STATUS"
+    echo " You can re-run the installer by typing: install-gopios"
+    echo "======================================================="
+    read -rp "Press Enter to close this window..."
+fi
+
+exit "$STATUS"

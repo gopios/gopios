@@ -1,0 +1,19 @@
+Package Alteration Batch 3:
+Date: 2026-09-20
+
+1. Packages Added:
+   - grimblast (0.3.0-1):
+     - Source: Custom build from Arch User Repository (AUR) / Hyprland Contrib (https://github.com/hyprwm/contrib).
+     - Justification: Official Hyprland screenshot helper tool wrapping grim, slurp, hyprctl, and wl-clipboard. Directly enables screenshot keybindings in Hyprland configuration (Print, Super+Print, Ctrl+Shift+Print, Ctrl+Shift+Super+Print).
+     - Build & Deployment: Built with scdoc manpage support, verified with gopi-pkg verify, deployed to [extra] repository on repo server u1@192.168.9.8:222 (/home/u1/d/gopi-repo/gopi-2-5/extra), and cached in package_cache/.
+
+2. System & Repository Integration:
+   - Added grimblast to:
+     - gopios/gopi.packages.amd64
+     - gopios/gopi.packages.all.amd64
+     - build-gopios-installer-archISO/fs/fsRoot/airootfs/root/gopi.packages.all.amd64
+     - build-gopios-installer-archISO/fs/fsRoot/packages.x86_64
+     - build-gopios-installer-archISO/packages.x86_64
+   - Cached package in package_cache/grimblast-0.3.0-1-any.pkg.tar.zst.
+   - Verified HTTP availability on http://192.168.9.8:2050/gopi-2-5/extra/os/x86_64/grimblast-0.3.0-1-any.pkg.tar.zst.
+   - Built unified live ISO and verified clean boot with VirtualBox EFI.

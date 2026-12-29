@@ -1,0 +1,71 @@
+================================================================================
+GopiOS Package Keyring & GPG Key Architecture
+================================================================================
+
+1. Does It Download Anything from the Internet?
+-----------------------------------------------
+NO. It is 100% offline.
+It does NOT connect to Arch Linux servers or make any network requests during 
+installation.
+
+The Arch Linux packager public keys are already pre-installed on disk inside:
+    /usr/share/pacman/keyrings/archlinux.gpg
+
+The command:
+    pacman-key --populate archlinux
+simply reads this local file and imports the official Arch Linux package maintainer 
+keys into your newly installed system's Pacman GnuPG database (/etc/pacman.d/gnupg/).
+
+
+2. Why Are Arch Linux Keys Needed?
+----------------------------------
+GopiOS is based on Arch Linux:
+- Core OS Components: The Linux kernel (linux-cachyos-lts), systemd, glibc, 
+  hardware drivers, KDE Plasma desktop, PipeWire audio, and thousands of system 
+  utilities originate from the official Arch Linux ecosystem.
+- Cryptographic Integrity: Every package in the Arch ecosystem has an associated 
+  GPG cryptographic signature (.sig file). Whenever pacman installs, updates, or 
+  verifies software, it validates the signature against these trusted keys.
+- What happens without them: Without populating these keys, any future 'pacman -Syu' 
+  or package installation would immediately fail with:
+    error: <package>: signature from "... <email@archlinux.org>" is unknown trust
+    error: failed to commit transaction (invalid or corrupted package)
+
+
+3. The Two-Tier Key Trust System in GopiOS
+------------------------------------------
+During installation (in setup-gopios.sh), GopiOS establishes cryptographic trust 
+for BOTH upstream packages and GopiOS custom packages:
+
+  Step 1: pacman-key --init
+          Initializes a fresh GnuPG keyring for pacman and generates a unique local 
+          master signing key.
+
+  Step 2: pacman-key --populate gopios (or pacman-key --add /opt/gopios.pub)
+          Imports the custom GopiOS repository maintainer public key:
+          Fingerprint: B33B8DE2266906A6B89E870B5CC714519E302EBF
+          Key ID:      5CC714519E302EBF
+          UID:         GopiOS Package Signing (GopiOS Official) <repo@siliconpin.com>
+
+  Step 3: pacman-key --lsign-key B33B8DE2266906A6B89E870B5CC714519E302EBF
+          Locally signs the GopiOS key with the machine's local master key so pacman 
+          treats it as 100% trusted.
+
+  Step 4: pacman-key --populate archlinux (Transitional)
+          Imports upstream Arch Linux keys while remaining packages are replaced.
+          Can be removed once all packages are signed by GopiOS.
+
+  Step 5: cp /opt/pacman-gopi.conf /etc/pacman.conf
+          Enables the GopiOS custom repositories:
+          - [core]
+          - [extra]
+          - [gopi_extra] (custom GopiOS tools: DAG, themes, branding, configs)
+          - [multilib]
+
+
+Summary:
+--------
+- GopiOS key: Verifies custom GopiOS packages, DAG, and future independent repositories.
+- Arch Linux keys: Transitional fallback during incremental package migration.
+- Everything during setup is done completely locally from pre-packaged offline files.
+================================================================================

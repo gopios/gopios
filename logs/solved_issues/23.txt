@@ -1,0 +1,77 @@
+UEFI Boot Failure Resolution: VirtualBox 32-bit/64-bit Mismatch & Motherboard "Out of resources" Initramfs Bloat
+
+1. Problem Description:
+   When booting the generated GopiOS installer ISO:
+   - In VirtualBox VM named "gopi2", boot failed with:
+     `../systemd/src/boot/boot.c:2763@call_image_start: Failed to execute GopiOS (x86_64, UEFI) (\gopios\boot\x86_64\vmlinuz-linux-cachyos-lts): Unsupported`
+   - On physical hardware (e.g. Gigabyte H410M H motherboard), boot failed with:
+     `Error loading EFI binary \gopios\boot\x86_64\vmlinuz-linux-cachyos-lts: Out of resources`
+   - In contrast, the VM created by `test-vbox.sh` ("GopiOS_DESKTOP") booted successfully.
+
+2. Root Causes Identified:
+
+   A. VirtualBox VM "gopi2" Configuration:
+      - Creating a VM with a custom name like "gopi2" defaults in VirtualBox to:
+        * Guest OS: "Other/Unknown" (32-bit x86 architecture)
+        * RAM: 64 MB
+        * Long mode: disabled (`longmode=off`)
+        * UEFI Firmware: 32-bit EFI (`VBoxEFI-x86.fd`)
+      - When booting, systemd-boot executes the 32-bit bootloader (`BOOTIA32.EFI`), which attempts to execute the 64-bit kernel (`vmlinuz-linux-cachyos-lts`).
+      - The 32-bit UEFI firmware and CPU configuration reject the 64-bit PE32+ executable with `EFI_UNSUPPORTED`.
+      - Additionally, 64 MB of RAM cannot allocate buffers for modern kernels and initramfs.
+
+   B. Real Hardware UEFI Memory Exhaustion ("Out of resources"):
+      - Under mkinitcpio v39/40, all pre-compressed `.zst` files (modules and firmware) are automatically segregated into the early uncompressed CPIO archive to prevent double compression.
+      - With `kms` and the `MODULES` array pulling in complete GPU firmware blobs (NVIDIA GSP firmware blobs of 26MB and 13MB, AMDGPU firmware of 26MB, etc.), the uncompressed early CPIO ballooned to 125.8 MiB, resulting in a 142.3 MiB initramfs.
+      - On motherboards with AMI Aptio UEFI (such as Gigabyte H410M H), the UEFI firmware allocator (`BS->AllocatePages` / `AllocatePool`) does not provide large contiguous low-memory blocks before the kernel handover, failing with `EFI_OUT_OF_RESOURCES`.
+
+   C. UEFI Secure Boot:
+      - Custom distribution kernels (CachyOS LTS) are not signed with Microsoft's 3rd-party UEFI CA keys. If Secure Boot is enabled in the motherboard's BIOS, UEFI halts execution with `EFI_SECURITY_VIOLATION`.
+
+3. Fixes & Solutions Applied:
+
+   A. VirtualBox "gopi2" Settings:
+      - Configured `gopi2` with 64-bit Arch Linux profile, Long Mode enabled, 4GB RAM, and VMSVGA graphics:
+        ```bash
+        VBoxManage modifyvm "gopi2" \
+            --ostype "ArchLinux_64" \
+            --longmode on \
+            --memory 4096 \
+            --cpus 4 \
+            --vram 128 \
+            --graphicscontroller vmsvga
+        ```
+      - Verified: VM boots immediately into GopiOS Plymouth splash screen.
+
+   B. Eliminated Early CPIO Memory Bloat in `archiso.conf`:
+      - Added `MODULES_DECOMPRESS="yes"` to `fs/fsRoot/airootfs/etc/mkinitcpio.conf.d/archiso.conf`.
+      - This forces mkinitcpio to decompress firmware before packing so they are compressed cleanly into the main initcpio rather than dumped into the uncompressed early CPIO.
+      - The uncompressed early CPIO shrinks from 125.8 MiB down to 16.2 MiB (just CPU microcode), and memory pressure during UEFI allocation is eliminated.
+
+   C. Real Hardware BIOS Settings:
+      - Secure Boot: Must be set to `Disabled` in BIOS/UEFI.
+      - Boot selection: Must select the `UEFI: <USB Drive>` entry from the boot menu (F12 on Gigabyte).
+
+4. NVIDIA Driver Integration & Legacy/Virtual Driver Cleanup:
+   - Cleaned `MODULES` in `archiso.conf`:
+     Removed virtual GPU drivers (`virtio_gpu`, `vmwgfx`, `bochs`, `vboxvideo`), legacy driver (`radeon`), and redundant Intel/AMD drivers (`i915`, `xe`, `amdgpu`) which are already dynamically handled by `kms` and `systemd-udevd`.
+     Configured `MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm nouveau loop exfat ntfs3)`.
+   - Added NVIDIA driver packages to image packages lists:
+     Added `dkms`, `nvidia-580xx-dkms`, and `nvidia-580xx-utils` to `ISO_CORE_PKGS` in `build.sh`, `packages.x86_64`, `fs/fsRoot/packages.x86_64`, and `gopi.packages.all.amd64`.
+   - Ensured DKMS module compilation in `customize_airootfs.sh`:
+     Executed `dkms autoinstall` prior to `mkinitcpio -P` to ensure NVIDIA modules are built and ready for initramfs packaging.
+   - Enabled DRM modesetting across all boot loader entries:
+     Added `nvidia_drm.modeset=1 nvidia_drm.fbdev=1` to kernel cmdlines in systemd-boot (`gopios.conf`), GRUB (`loopback.cfg`), and target disk installer (`setup-gopios.sh`) ensuring immediate Wayland and Plymouth KMS display on NVIDIA GPUs without black screens.
+6. Target Disk Reinstall & EFI Partition Handling:
+   - Dedicated GopiOS ESP (`gopi-efi`):
+     Formatted cleanly with `mkfs.fat -F32 -n "gopi-efi"` and named `gopi-efi` on GPT across all install modes (Full Disk, Free Space, and Reinstall). This wipes stale kernels, obsolete initramfs files, and orphaned loader entries, preventing FAT32 out-of-space issues.
+   - Dual-Boot Windows ESP:
+     If the target ESP contains `EFI/Microsoft`, the installer preserves the filesystem and Windows boot files (`bootmgfw.efi`), selectively purging only GopiOS kernel/initramfs/systemd-boot entries.
+7. Elimination of All Fallback Mechanisms:
+   - mkinitcpio Presets: Removed `fallback` preset and `initramfs-*-fallback.img`. Configured `PRESETS=('default')` only, saving ~100MB on ESP and halving build time.
+   - Boot Entries: Removed `gopios-fallback.conf` creation and added cleanup of any stale fallback configs.
+   - Partition Selection: Removed blind `$PART1` fallback for ESP. Reinstall requires both valid root and EFI partitions.
+   - Free Space Detection: Removed `NEW_PARTS[0]`/`[1]` guessing. Strictly polls for and verifies `gopi-efi` and `gopios`.
+   - Probing: Removed arbitrary ext4 partition mounting and signature sniffing.
+   - System Extraction: Removed 60-line legacy `pacstrap` fallback and `rootfs.tar.zst` check. Strictly requires `airootfs.sfs`.
+   - Desktop Manager: Removed `|| sddm` fallback; strictly enables `gdm`.

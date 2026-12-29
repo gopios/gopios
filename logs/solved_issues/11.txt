@@ -1,0 +1,14 @@
+Free Space Installation Detection & Dual-Boot Support:
+Added automatic contiguous free space detection in install.sh:
+1. Free Space Detection:
+   - Scans the selected drive for unallocated contiguous free space using `parted -m unit B print free`.
+   - If contiguous unallocated space >= 30 GB is detected, the installer offers:
+     "Install into free space (<size> GB available)"
+   - Safely preserves all existing partitions (such as Windows, another Linux OS, or data partitions).
+
+2. Partition Creation in Free Space:
+   - Aligns starting boundary to 1 MiB.
+   - Automatically creates a dedicated 700 MB EFI System Partition labeled `gopi-efi` (with ESP flag enabled).
+   - Allocates the remainder of the free space for the root partition labeled `gopios` (ext4 or LUKS encrypted).
+   - Formats both new partitions (`mkfs.fat -F32 -n "GOPI-EFI"` and `mkfs.ext4 -F -L gopios`).
+   - Automatically configures systemd-boot and registers a UEFI NVRAM entry pointing to the new EFI partition.

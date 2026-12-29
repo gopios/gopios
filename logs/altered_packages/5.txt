@@ -1,0 +1,24 @@
+Package Alteration Batch 5:
+Date: 2026-09-22
+
+1. Android Subsystem Integration (Waydroid):
+   - Package Additions to GopiOS Repository:
+     - waydroid-image (LineageOS 20.0 Vanilla images: system.img + vendor.img)
+     - waydroid-image-gapps (LineageOS 20.0 GAPPS images with Google Play Services: system.img + vendor.img)
+     - Repository Target: gopi-2-5 [extra] (and synchronized to local package cache)
+     - Dependencies: waydroid, lxc, python-gbinder, libgbinder, dnsmasq, nftables (all hosted in GopiOS repository)
+   - Zero External Downloads: All components install directly from local/remote GopiOS repository without AUR or SourceForge downloads at installation time.
+
+2. Android Installer & Application Launcher:
+   - Application Launchers:
+     - Android Installer ("Android installer"): /usr/share/applications/Android-Installer.desktop
+     - Android Subsystem launcher ("Android"): /usr/share/applications/Android.desktop executing `waydroid show-full-ui`
+   - Installer Script:
+     - /usr/bin/android-installer and /usr/local/bin/android-installer (mode 755)
+     - Interactive GUI dialog via kdialog (with headless CLI fallback)
+     - User selection of GAPPS (recommended) or Vanilla editions
+     - Pre-installed image configuration pointing to /usr/share/waydroid-extra/images
+     - Automated systemd service management (waydroid-container.service) and desktop menu registration
+   - Icon Suite:
+     - Custom squircle branding: androidInstaller-logo.svg, androidInstaller-logo.png
+     - Standard system pixmaps and hicolor icon themes (16x16 through 512x512) for android-installer and android

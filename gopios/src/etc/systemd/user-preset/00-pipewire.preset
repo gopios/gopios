@@ -1,0 +1,9 @@
+enable pipewire.socket
+enable pipewire.service
+enable pipewire-pulse.socket
+enable pipewire-pulse.service
+enable wireplumber.service
+enable gpg-agent.socket
+disable waybar.service
+disable hypridle.service
+disable mako.service

@@ -1,0 +1,74 @@
+#!/bin/bash
+set -euo pipefail
+
+# Unified GopiOS screenshot helper for KDE Plasma (Spectacle) and Hyprland (grimblast):
+#   area   -> Select area    -> clipboard only (does not save a file)
+#   output -> Active monitor -> saves PNG to ~/Pictures/Screenshots/ only (no clipboard)
+#   active -> Active window  -> copies to clipboard AND saves to ~/Pictures/Screenshots/
+#   screen -> All monitors   -> copies to clipboard AND saves to ~/Pictures/Screenshots/
+
+MODE="${1:-}"
+SAVE_DIR="$HOME/Pictures/Screenshots"
+FILE="$SAVE_DIR/screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
+
+copy_png() {
+    local path="$1"
+    if [ -s "$path" ] && command -v wl-copy >/dev/null 2>&1; then
+        wl-copy --type image/png < "$path" >/dev/null 2>&1
+    fi
+}
+
+notify_msg() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Screenshot" -i camera-photo "$1" "$2" 2>/dev/null || true
+    fi
+}
+
+use_hyprland() {
+    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v grimblast >/dev/null 2>&1
+}
+
+case "$MODE" in
+    area)
+        if use_hyprland; then
+            exec grimblast --notify copy area
+        fi
+        # Spectacle -r -b -c: select region in background, copy to clipboard only (no file saved)
+        exec spectacle -r -b -c
+        ;;
+    output)
+        mkdir -p "$SAVE_DIR"
+        if use_hyprland; then
+            exec grimblast --notify save output "$FILE"
+        fi
+        # Spectacle -m -b -o: active monitor in background, save to file only (no clipboard)
+        exec spectacle -m -b -o "$FILE"
+        ;;
+    active)
+        mkdir -p "$SAVE_DIR"
+        if use_hyprland; then
+            exec grimblast --notify copysave active "$FILE"
+        fi
+        # Spectacle ignores -c when -o is also passed, so copy the saved PNG via wl-copy
+        spectacle -a -b -n -o "$FILE"
+        if [ -s "$FILE" ]; then
+            copy_png "$FILE"
+            notify_msg "Active window captured" "Copied to clipboard and saved to $FILE"
+        fi
+        ;;
+    screen)
+        mkdir -p "$SAVE_DIR"
+        if use_hyprland; then
+            exec grimblast --notify copysave screen "$FILE"
+        fi
+        spectacle -f -b -n -o "$FILE"
+        if [ -s "$FILE" ]; then
+            copy_png "$FILE"
+            notify_msg "All monitors captured" "Copied to clipboard and saved to $FILE"
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {area|output|active|screen}" >&2
+        exit 1
+        ;;
+esac

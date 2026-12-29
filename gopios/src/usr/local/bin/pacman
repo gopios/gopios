@@ -1,0 +1,65 @@
+#!/bin/bash
+# GopiOS Developer Notice for Pacman
+
+REAL_PACMAN="/usr/bin/pacman"
+
+# If real pacman doesn't exist at /usr/bin/pacman, find it in PATH excluding this script
+if [ ! -x "$REAL_PACMAN" ]; then
+    REAL_PACMAN=$(which -a pacman 2>/dev/null | grep -v "/usr/local/bin/pacman" | head -n 1)
+fi
+
+# Determine token location for tracking first-run lecture per user
+TOKEN_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/gopios/.pacman_lectured"
+if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
+    SUDO_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)
+    if [ -n "$SUDO_HOME" ]; then
+        TOKEN_FILE="$SUDO_HOME/.local/state/gopios/.pacman_lectured"
+    fi
+fi
+
+# Detect if the command is a package transaction / system modification
+IS_MODIFY=0
+for arg in "$@"; do
+    case "$arg" in
+        -S*|-R*|-U*|-D*|--sync|--remove|--upgrade|--database)
+            # Exclude pure read-only search/info flags like -Ss, -Si, -Sg, -Sl, -Q, etc.
+            if [[ "$arg" =~ ^-[SRUD]*[sigqcl] && ! "$arg" =~ [yuwde] ]]; then
+                continue
+            fi
+            IS_MODIFY=1
+            ;;
+    esac
+done
+
+# Only display warning on interactive terminals, for modifying actions, and only on first run
+if [ -t 1 ] && [ "$IS_MODIFY" -eq 1 ] && [ ! -f "$TOKEN_FILE" ]; then
+    # Create marker so it only runs once per user
+    mkdir -p "$(dirname "$TOKEN_FILE")" 2>/dev/null || true
+    touch "$TOKEN_FILE" 2>/dev/null || true
+    if [ "$EUID" -eq 0 ] && [ -n "$SUDO_USER" ]; then
+        chown "$SUDO_USER:" "$TOKEN_FILE" 2>/dev/null || true
+    fi
+
+    # Trigger desktop notification if graphical session is active
+    if [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && command -v notify-send &>/dev/null; then
+        notify-send -i dialog-warning -a "GopiOS System" \
+            "GopiOS Developer Mode" \
+            "Using pacman? Great: you must be an OS Developer! Pacman modifies core OS." 2>/dev/null || true
+    fi
+
+    # Formatted terminal warning
+    echo -e "\033[1;33m"
+    echo "=========================================================================="
+    echo " [GopiOS Notice]: Using pacman? Great: you must be an OS Developer!"
+    echo "=========================================================================="
+    echo -e "\033[0m\033[1mNote:\033[0m 'pacman' directly modifies the core operating system and base libraries."
+    echo ""
+    echo -e "  • For everyday applications (Chrome, ONLYOFFICE, etc.): use '\033[1;32mdag\033[0m'"
+    echo -e "  • For developer toolchains & compilers (Go, Rust, Node): use '\033[1;32mdag dev\033[0m' or \033[1;32mNix\033[0m"
+    echo ""
+    echo " If you intend to modify core OS packages, proceeding in 3 seconds..."
+    echo "--------------------------------------------------------------------------"
+    sleep 3
+fi
+
+exec "$REAL_PACMAN" "$@"

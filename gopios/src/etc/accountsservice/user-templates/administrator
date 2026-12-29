@@ -1,0 +1,4 @@
+[User]
+Session=plasma
+SessionType=wayland
+XSession=plasma

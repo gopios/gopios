@@ -1,0 +1,2 @@
+# Prevent systemd user preset-all from enabling every installed user unit globally (including in gdm-greeter)
+disable *

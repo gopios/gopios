@@ -1,0 +1,31 @@
+Hyprland Screenshot Tooling (grimblast/hyprpicker), Clipboard Daemon (cliphist), and VirtualBox Display Compatibility Resolution:
+
+Root Cause & Problem:
+1. When invoking screenshot shortcuts in Hyprland (Print, Super+Print, Ctrl+Shift+Print, Ctrl+Shift+Super+Print), captures failed:
+   - grimblast was missing from the default installation, causing screenshot hotkeys to fail silently.
+   - The keybindings targeted ~/Pictures/Screenshots/, but grim cannot create missing parent directories. Because the directory did not exist in /etc/skel or user home, any keybinding attempting to save to disk failed with "Failed to open file ... for writing: No such file or directory".
+   - Keybindings lacked --notify flags for visual confirmation.
+   - grimblast check reported "hyprpicker: NOT FOUND", preventing area screen freeze during rectangle selection over animated content.
+2. While cliphist was present in package lists, it was never daemonized in hyprland.lua autostart, causing copied Wayland image and text buffers to lose persistence once short-lived subshells exited.
+3. ~/.config/hypr/ contained an obsolete legacy hyprland.conf alongside hyprland.lua, creating configuration ambiguity.
+4. When testing ISOs in VirtualBox with EFI, test-vbox.sh configured --accelerate-3d on with VMSVGA. On Linux hosts, VirtualBox 3D acceleration can fail to allocate Wayland display buffers, resulting in a black screen.
+
+Resolution & Fixes:
+1. Grimblast Tooling & Directory Reliability:
+   - Packaged and deployed grimblast (v0.3.0-1) to the [extra] repository on 192.168.9.8, verified with gopi-pkg, added to gopi.packages.amd64, and cached in package_cache/.
+   - Created gopios/src/etc/skel/Pictures/Screenshots/ and updated hyprland.lua to ensure `mkdir -p ~/Pictures/Screenshots` executes prior to saving screenshots.
+   - Added --notify to all grimblast bindings in hyprland.lua to trigger desktop notifications on capture.
+   - Installed hyprpicker and added it to package lists (gopi.packages.amd64, gopi.packages.all.amd64, package_cache/) to enable freeze-frame area selection.
+2. Clipboard Persistence:
+   - Added cliphist autostart watchers to hyprland.lua:
+     hl.exec_cmd("wl-paste --type text --watch cliphist store")
+     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+3. Config Cleanup:
+   - Consolidated configuration exclusively into hyprland.lua, archiving obsolete legacy hyprland.conf.
+4. VirtualBox Display Reliability:
+   - Updated test-vbox.sh to set --accelerate-3d off, ensuring stable, glitch-free software/KMS display rendering in VirtualBox UEFI test runs.
+
+Verification:
+- grimblast check confirmed all required and optional tools are OK (grim, slurp, hyprctl, hyprpicker, wl-copy, jq, notify-send).
+- Verified screenshot capture to ~/Pictures/Screenshots/ via grimblast save and copysave.
+- Verified VirtualBox VM boots cleanly into the graphical live environment.

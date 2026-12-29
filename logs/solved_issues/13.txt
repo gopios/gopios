@@ -1,0 +1,33 @@
+Desktop, GPG, Documents, DAG CLI, and Shell/Menu Refinements:
+
+1. Google Chrome Launcher & Taskbar Icons:
+   - Added NoDisplay=true to /usr/share/applications/google-chrome.desktop by default.
+   - Prevents Google Chrome placeholder from appearing in application menus or taking over Chromium's pinned taskbar slot before installation.
+   - When installed via DAG, dag's setupDesktopIntegration unhides Google-Chrome.desktop (setting NoDisplay=false) and places it on the Desktop and in ~/.local/share/applications/.
+
+2. Install GopiOS Launcher:
+   - Preserved Install-GopiOS.desktop in the application menu (/usr/share/applications/Install-GopiOS.desktop) and kept the /usr/bin/install-gopios binary.
+   - Removed Install-GopiOS.desktop from Desktop on installed systems (/etc/skel/Desktop and /home/$USER/Desktop).
+
+3. GPG Documentation & Practical Use Cases:
+   - Enhanced gpg-info.md Section 1 with practical everyday workflows: Git commit & tag signing ("Verified" badge), file & sensitive data encryption, Unix password management (pass), software release/archive signing, and encrypted communication.
+   - Updated documentation to reflect key placement under ~/Documents/.
+
+4. Key & Documentation Placement:
+   - Updated /opt/generate-gpg-key.sh to generate public key directly into ~/Documents/$USER_NAME-gpg_public-key.asc.
+   - Placed gpg-info.md into ~/Documents/ and ~/Documents/osDocs/gpg-info.md.
+   - Cleaned up any desktop leftovers.
+
+5. Developer Desktop Icons Hidden:
+   - Added NoDisplay=true to developer and system clutter (qdbusviewer, qdbusviewer-qt6, org.kde.qdbusviewer, org.kde.kuserfeedback-console, assistant, qv4l2, qvidcap, bssh, bvnc, avahi-discover, linguist, designer, boxbuddyrs) across setup-gopios.sh and customize_airootfs.sh.
+
+6. osDocs Documentation Created:
+   - Created ~/Documents/osDocs/shortcuts.md detailing Spectacle screenshot shortcuts (Print, Meta+Shift+Print, Alt+Print), screen recording (Meta+Alt+R for Spectacle, Super+Alt+R for Hyprland), DAG package commands, and KDE Plasma navigation hotkeys.
+
+7. Fish Shell Syntax Highlighting & Auto-Complete Colors:
+   - Added /etc/skel/.config/fish/conf.d/colors.fish configuring a modern Catppuccin Mocha-inspired color palette for Fish syntax highlighting, bold blue commands, readable slate gray auto-suggestions, and styled completion pagers.
+
+8. DAG CLI Execution & Rename to "dag get":
+   - Added CLI subcommand `dag get [pkg|appimage]` (e.g., `dag get go`, `dag get node`, `dag get rust`, `dag get all`, `dag get Google-Chrome`) running directly within the terminal without GUI dialogs.
+   - Modernized Nix invocations to `nix profile add` directly, eliminating the deprecated alias warning.
+   - Removed `--hold` from terminal launchers so terminal windows close immediately upon pressing Enter.

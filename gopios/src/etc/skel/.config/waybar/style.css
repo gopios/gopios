@@ -1,0 +1,266 @@
+/* Core Configuration Global Properties */
+* {
+    font-family: "JetBrainsMono Nerd Font", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background-color: rgba(30, 30, 46, 0.65); /* Catppuccin Mocha Crust transparent */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #cdd6f4;
+    transition-property: background-color;
+    transition-duration: .5s;
+}
+
+/* Tooltip styling */
+tooltip {
+    background: #1e1e2e;
+    border: 1px solid #313244;
+    border-radius: 8px;
+}
+tooltip label {
+    color: #cdd6f4;
+}
+
+/* Left - Workspaces and active window info */
+#workspaces {
+    background-color: rgba(49, 50, 68, 0.4);
+    border-radius: 8px;
+    margin: 4px;
+    padding: 0px 4px;
+}
+
+#workspaces button {
+    padding: 0 5px;
+    color: #a6e3a1; /* Soft green by default for occupied workspaces */
+    border-radius: 6px;
+    margin: 3px 2px;
+    transition: all 0.3s cubic-bezier(.55,.085,.68,.53);
+}
+
+#workspaces button.empty {
+    color: #a6adc8; /* Muted grey for empty workspaces */
+    border-radius: 6px;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    background-color: #89b4fa;
+    color: #11111b;
+    font-weight: bold;
+    box-shadow: 0 0 8px rgba(137, 180, 250, 0.5);
+    border-radius: 6px;
+}
+
+#workspaces button:hover {
+    background-color: rgba(137, 180, 250, 0.2);
+    color: #cdd6f4;
+}
+
+#workspaces button.urgent {
+    background-color: #f38ba8;
+    color: #11111b;
+    border-bottom: none;
+    border-radius: 6px;
+}
+
+
+
+#submap,
+#window {
+    padding: 0 6px;
+    color: #cdd6f4;
+    margin: 4px;
+    border-radius: 8px;
+    background-color: rgba(49, 50, 68, 0.3);
+}
+
+/* Center - Clock */
+#clock,
+#clock.utc {
+    font-weight: bold;
+    color: #cba6f7; /* Mauve */
+    background-color: rgba(203, 166, 247, 0.15);
+    border: 1px solid rgba(203, 166, 247, 0.2);
+    border-radius: 8px;
+    margin: 4px;
+    padding: 0 8px;
+    box-shadow: 0 0 8px rgba(203, 166, 247, 0.1);
+}
+
+/* Right - Modules */
+#pulseaudio,
+#network,
+#bluetooth,
+#cpu,
+#memory,
+#battery,
+#custom-temperature,
+#power-profiles-daemon,
+#tray {
+    border-radius: 8px;
+    margin: 4px 2px;
+    padding: 0 6px;
+    background-color: rgba(49, 50, 68, 0.4);
+    transition: all 0.3s ease;
+}
+
+#pulseaudio {
+    color: #f9e2af; /* Yellow */
+}
+
+#network {
+    color: #89dceb; /* Sky default */
+}
+
+#network.ethernet {
+    color: #a6e3a1; /* Green for wired connection */
+}
+
+#network.wifi {
+    color: #89dceb; /* Sky blue for Wi-Fi connection */
+}
+
+#network.linked {
+    color: #f9e2af; /* Yellow for linked without IP */
+}
+
+#network.disconnected {
+    color: #fab387; /* Peach for disconnected */
+}
+
+#network.disabled {
+    color: #f38ba8; /* Red for disabled / turned off */
+}
+
+#bluetooth {
+    color: #89b4fa; /* Catppuccin Blue */
+}
+
+#bluetooth.connected {
+    color: #a6e3a1; /* Soft green when device connected */
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+    color: #f38ba8; /* Red when Bluetooth is turned off */
+}
+
+#bluetooth.discovering {
+    color: #f9e2af; /* Yellow when scanning */
+}
+
+#cpu {
+    color: #f38ba8; /* Red */
+}
+
+#memory {
+    color: #a6e3a1; /* Green */
+}
+
+#battery {
+    color: #a6e3a1; /* Green */
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #a6e3a1; /* Green */
+}
+
+#battery.warning:not(.charging) {
+    color: #fab387; /* Peach */
+}
+
+#battery.critical:not(.charging) {
+    color: #f38ba8; /* Red */
+}
+
+#custom-temperature {
+    color: #fab387; /* Peach */
+}
+
+#tray {
+    background-color: rgba(49, 50, 68, 0.2);
+}
+
+/* Interactive hover feedback */
+#pulseaudio:hover,
+#network:hover,
+#bluetooth:hover,
+#cpu:hover,
+#memory:hover,
+#battery:hover,
+#custom-temperature:hover,
+#power-profiles-daemon:hover {
+    background-color: rgba(49, 50, 68, 0.75);
+}
+
+#power-profiles-daemon {
+    color: #74c7ec; /* Sapphire */
+}
+
+#power-profiles-daemon.performance {
+    color: #f38ba8; /* Red */
+}
+
+#power-profiles-daemon.balanced {
+    color: #89b4fa; /* Blue */
+}
+
+#power-profiles-daemon.power-saver {
+    color: #a6e3a1; /* Green */
+}
+
+#custom-chrome {
+    color: #89b4fa; /* Chrome Blue Accent */
+    font-size: 16px;
+    padding: 0 5px;
+    background-color: rgba(49, 50, 68, 0.4);
+    border-radius: 8px;
+    margin: 4px;
+    transition: all 0.3s ease;
+}
+
+#custom-chrome:hover {
+    background-color: rgba(137, 180, 250, 0.2);
+}
+
+#custom-power {
+    color: #f38ba8; /* Red */
+    background-color: rgba(243, 139, 168, 0.15); /* Transparent red */
+    border: 1px solid rgba(243, 139, 168, 0.2);
+    border-radius: 8px;
+    margin: 4px 4px 4px 2px;
+    padding: 0 8px;
+    transition: all 0.3s ease;
+}
+
+#custom-power:hover {
+    background-color: rgba(243, 139, 168, 0.35);
+    box-shadow: 0 0 8px rgba(243, 139, 168, 0.4);
+}
+
+
+
+#custom-media {
+    font-weight: bold;
+    color: #a6e3a1; /* Green */
+    background-color: rgba(166, 227, 161, 0.15);
+    border: 1px solid rgba(166, 227, 161, 0.2);
+    border-radius: 8px;
+    margin: 4px;
+    padding: 0 8px;
+    box-shadow: 0 0 8px rgba(166, 227, 161, 0.1);
+    transition: all 0.3s ease;
+}
+
+#custom-media:hover {
+    background-color: rgba(166, 227, 161, 0.3);
+    box-shadow: 0 0 8px rgba(166, 227, 161, 0.3);
+}
+
+
+

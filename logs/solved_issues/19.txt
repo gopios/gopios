@@ -1,0 +1,38 @@
+Removal of KWrite and Establishment of Catppuccin Mocha Flamingo Theme as Default for Kate:
+
+Problem & Requirements:
+1. In upstream Arch Linux / KDE Gear packages, `kate` provides both Kate and KWrite text editors (`/usr/bin/kwrite` and `/usr/share/applications/org.kde.kwrite.desktop`). KWrite was visible in desktop menus and often competed with Kate as a text handler. KWrite needed to be completely removed from the distribution so that only Kate is present and used.
+2. Kate required Catppuccin Mocha Flamingo to be the out-of-the-box default theme on newly installed systems, covering both Kate's application user interface and the editor canvas syntax highlighting.
+
+Resolution & Implementation Details:
+1. Complete KWrite Removal & Prevention:
+   - Added `usr/bin/kwrite usr/share/applications/org.kde.kwrite.desktop*` to `NoExtract` in:
+     - `gopios/src/opt/pacman-gopi.conf`
+     - `build-gopios-installer-archISO/pacmanLocalHost.conf`
+     - `build-gopios-installer-archISO/fs/fsRoot/airootfs/root/pacman.conf`
+     Ensures that future `pacman -Syu` or package reinstalls will never unpack KWrite onto the system.
+   - Added automated deletion (`rm -f /usr/bin/kwrite /usr/share/applications/org.kde.kwrite.desktop...`) across:
+     - `gopios/src/root/setup-gopios.sh`
+     - `gopios/src/root/install.sh`
+     - `build-gopios-installer-archISO/fs/fsRoot/airootfs/root/setup-gopios.sh`
+     - `build-gopios-installer-archISO/fs/fsRoot/airootfs/root/install.sh`
+     - `build-gopios-installer-archISO/fs/fsRoot/airootfs/root/customize_airootfs.sh`
+     - `build-gopios-installer-archISO/build.sh`
+   - Added `org.kde.kwrite.desktop` and `kwrite.desktop` to application menu hiding logic (`NoDisplay=true`).
+   - Configured `mimeapps.list` in `/etc/skel/.config/` and `/etc/xdg/` to explicitly set `org.kde.kate.desktop` as default for `text/plain`, scripts, markdown, and code files.
+
+2. Kate Default Theme: Catppuccin Mocha Flamingo:
+   - Deployed KSyntaxHighlighting theme definition `catppuccin-mocha-flamingo.theme` with Flamingo accent styling to:
+     - `src/usr/share/org.kde.syntax-highlighting/themes/catppuccin-mocha-flamingo.theme`
+     - `src/etc/skel/.local/share/org.kde.syntax-highlighting/themes/catppuccin-mocha-flamingo.theme`
+   - Configured `/etc/skel/.config/katerc` and `/etc/xdg/katerc`:
+     - `[UiSettings] ColorScheme=CatppuccinMochaFlamingo`
+     - `[KTextEditor Renderer] Color Theme=Catppuccin Mocha Flamingo`
+   - Configured `/etc/skel/.config/ktexteditorrc` and `/etc/xdg/ktexteditorrc` for editor canvas consistency.
+   - Set `/etc/skel/.config/kdeglobals` and `/etc/xdg/kdeglobals` with `ColorScheme=CatppuccinMochaFlamingo`.
+   - Updated `/opt/gopios-first-setup.sh` to apply `CatppuccinMochaFlamingo` via `plasma-apply-colorscheme` on first user desktop login.
+
+Verification:
+- Validated `catppuccin-mocha-flamingo.theme` loading and color extraction using KF6 SyntaxHighlighting repository test binary.
+- Verified that Kate launches cleanly with Catppuccin Mocha Flamingo UI and syntax rendering.
+- Confirmed `NoExtract` syntax and removal steps across install, chroot setup, and live ISO configuration scripts.

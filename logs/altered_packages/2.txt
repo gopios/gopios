@@ -1,0 +1,33 @@
+Package Alteration Batch 2:
+Date: 2026-09-13
+
+1. Packages Added:
+   - aria2 (1.37.0-2):
+     - Source: Official Arch Linux [extra] repository.
+     - Justification: Lightweight, multi-protocol, multi-source chunked command-line download utility. High-performance replacement for FreeDownloadManager CLI capabilities.
+   - cliphist (1:0.7.0-1):
+     - Source: Official Arch Linux [extra] repository.
+     - Justification: Wayland clipboard manager with clipboard history persistence, integrating seamlessly with wl-clipboard and rofi.
+   - swww (0.11.2-1):
+     - Source: Official Arch Linux [extra] repository.
+     - Selection Analysis (swww vs hyprpaper):
+       - Upstream Arch extra/hyprpaper (0.7.6-4) requires older libhyprutils.so=10-64 and libhyprgraphics.so=3-64, conflicting with GopiOS's updated hyprutils 0.14.2 (libhyprutils.so=13-64) and hyprgraphics 0.5.1 (libhyprgraphics.so=4-64).
+       - swww has zero soname conflicts, integrates cleanly with standard system libraries (dav1d, lz4), and supports smooth wallpaper transitions.
+     - Justification: High-performance, lightweight Wayland wallpaper daemon for static and animated desktop backgrounds.
+   - ttf-jetbrains-mono-nerd (3.4.0-1):
+     - Source: Official Arch Linux [extra] repository.
+     - Justification: Monospace developer font patched with complete Nerd Font glyphs, ideal for Kitty, Ghostty, Neovim, and Waybar icons.
+   - wlogout (1.2.2-0):
+     - Source: Custom build from Arch User Repository (AUR).
+     - Justification: Modern Wayland-native power and session management dialog (Lock, Suspend, Logout, Reboot, Shutdown) tailored for Hyprland.
+     - Build & Deployment: Built with meson/ninja using gtk-layer-shell, gtk3, and gobject-introspection in updated_packages/source/wlogout. Deployed to [gopi_extra] on repo server l8.off1, verified on host, and cached in package_cache/.
+
+2. System & Repository Integration:
+   - Synchronized all 5 packages into:
+     - build-gopios-installer-archISO/fs/fsRoot/airootfs/root/gopi.packages.all.amd64
+     - build-gopios-installer-archISO/fs/fsRoot/packages.x86_64
+     - build-gopios-installer-archISO/packages.x86_64
+     - gopios/gopi.packages.all.amd64
+     - gopios/gopi.packages.amd64
+   - Cached all packages locally in package_cache/.
+   - Verified that pacman -Sp resolves all 216 packages cleanly with zero conflicts.

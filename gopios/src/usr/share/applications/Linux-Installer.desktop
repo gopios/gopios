@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Linux Installer
+GenericName=Linux Subsystem & Container Manager
+Comment=Install and run Linux distributions (Ubuntu, Debian, Fedora) seamlessly inside GopiOS
+Exec=/usr/bin/boxbuddy-rs
+Icon=/usr/share/icons/gopios/linuxInstaller-logo.png
+Terminal=false
+StartupNotify=true
+Categories=System;Development;Utility;
+Keywords=distrobox;boxbuddy;container;ubuntu;fedora;debian;arch;installer;linux;

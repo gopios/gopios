@@ -1,0 +1,27 @@
+#!/bin/bash
+set -e
+
+case "$1" in
+    start)
+        modprobe zram
+        # Calculate 50% of total RAM in KB, capped at 4GB (4194304 KB)
+        RAM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+        ZRAM_SIZE_KB=$((RAM_KB / 2))
+        if [ "$ZRAM_SIZE_KB" -gt 4194304 ]; then
+            ZRAM_SIZE_KB=4194304
+        fi
+        DEV=$(zramctl --find --size "${ZRAM_SIZE_KB}K" --algorithm zstd)
+        mkswap "$DEV" >/dev/null
+        swapon -p 100 "$DEV"
+        ;;
+    stop)
+        for dev in $(awk '/zram/ {print $1}' /proc/swaps 2>/dev/null); do
+            swapoff "$dev" 2>/dev/null || true
+            zramctl --reset "$dev" 2>/dev/null || true
+        done
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac

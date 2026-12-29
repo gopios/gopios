@@ -1,0 +1,20 @@
+Package Alteration Batch 4:
+Date: 2026-09-22
+
+1. Application Pruning:
+   - KWrite (Text Editor):
+     - Background: Arch Linux package `kate` bundles both `/usr/bin/kwrite` and `/usr/share/applications/org.kde.kwrite.desktop`.
+     - Action: Completely pruned KWrite binary and desktop menu entries from live rootfs and installed target filesystems.
+     - Upstream Upgrade Protection: Added `usr/bin/kwrite usr/share/applications/org.kde.kwrite.desktop*` to `NoExtract` in `pacman-gopi.conf`, `pacmanLocalHost.conf`, and installer `pacman.conf` to prevent pacman from re-extracting KWrite during package upgrades.
+     - Menu Suppression: Added `org.kde.kwrite.desktop` and `kwrite.desktop` to the automatic `NoDisplay=true` loop in `setup-gopios.sh` and `customize_airootfs.sh`.
+     - MIME Redirection: Explicitly registered Kate (`org.kde.kate.desktop`) as the default system handler for `text/plain`, code files, and markdown in `/etc/skel/.config/mimeapps.list` and `/etc/xdg/mimeapps.list`.
+
+2. Default Theme Configuration for Kate:
+   - Catppuccin Mocha Flamingo Integration:
+     - Deployed official Catppuccin Mocha Flamingo syntax highlighting theme definition (`catppuccin-mocha-flamingo.theme`) with custom Flamingo selection, bookmark, and line accent styling to `/usr/share/org.kde.syntax-highlighting/themes/` and `/etc/skel/.local/share/org.kde.syntax-highlighting/themes/`.
+     - Configured `/etc/skel/.config/katerc` and `/etc/xdg/katerc` with:
+       - `[UiSettings] ColorScheme=CatppuccinMochaFlamingo`
+       - `[KTextEditor Renderer] Color Theme=Catppuccin Mocha Flamingo`
+     - Configured `/etc/skel/.config/ktexteditorrc` and `/etc/xdg/ktexteditorrc` for KTextEditor canvas consistency.
+     - Set default `/etc/skel/.config/kdeglobals` and `/etc/xdg/kdeglobals` with `ColorScheme=CatppuccinMochaFlamingo`.
+     - Updated `/opt/gopios-first-setup.sh` to apply `CatppuccinMochaFlamingo` via `plasma-apply-colorscheme` on first login.

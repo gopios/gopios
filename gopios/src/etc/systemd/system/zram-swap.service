@@ -1,0 +1,13 @@
+[Unit]
+Description=Compressed ZRAM Swap
+After=local-fs.target
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gopios-zram-setup start
+ExecStop=/usr/local/bin/gopios-zram-setup stop
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

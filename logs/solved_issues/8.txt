@@ -1,0 +1,3 @@
+OBS Hardware Recording Failure Resolution (Intel QuickSync / MFX):
+Resolved OBS recording failure ("Failed to initialize MFX (MFX_ERR_NOT_FOUND)", "qsv failed to load") when using Intel QuickSync encoder on 10th Gen Intel Iris Plus Graphics (Ice Lake). Identified missing MFX hardware runtime and installed intel-media-sdk (for Gen 5–10 MFX hardware encoding), vpl-gpu-rt (for Gen 11+ oneVPL encoding), and libva-utils.
+Verified hardware encoding with FFmpeg (h264_qsv @ 3.16x realtime) and successfully tested OBS recording directly to a playable 1080p 30fps MP4 file. Added packages to package_cache and updated package lists across both repositories.

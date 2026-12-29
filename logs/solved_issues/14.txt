@@ -1,0 +1,26 @@
+PipeWire Screen Capture & Hyprland Screen Sharing Resolution:
+
+Root Cause & Problem:
+1. When attempting screen capture via PipeWire in OBS, Chromium, or other Wayland applications under Hyprland, screen capture immediately failed with "[pipewire] Failed to select source, denied or cancelled by user" and "SHAREDATA returned selection -1".
+2. Although the Qt_6.10 patched binary existed in ../gopios/src/usr/bin/hyprland-share-picker, the installed host binary /usr/bin/hyprland-share-picker had non-executable permissions (-rw-r--r-- / 0644).
+3. The build and installer scripts had several gaps preventing the executable permissions from persisting:
+   - fs/fsRoot/profiledef.sh was missing /usr/bin/hyprland-share-picker from mkarchiso file_permissions, causing squashfs to miss explicit 0755 permissions.
+   - build.sh did not stage hyprland-share-picker from gopios/src into $OS/airootfs/usr/bin/.
+   - setup-gopios.sh did not include /usr/bin/hyprland-share-picker in its post-installation chmod +x / chmod 755 execution blocks.
+   - /opt/pacman-gopi.conf and host /etc/pacman.conf lacked usr/bin/hyprland-share-picker in NoExtract, leaving it vulnerable to package overwrite on system updates.
+4. GStreamer PipeWire element (pipewiresrc) was missing from the default package lists because gst-plugin-pipewire was not included, causing GStreamer-based screen recording and capture tools to fail.
+
+Resolution & Fixes:
+1. Live ISO Build Staging & Permissions:
+   - Added `["/usr/bin/hyprland-share-picker"]="0:0:755"` to file_permissions in fs/fsRoot/profiledef.sh.
+   - Updated build.sh to explicitly stage hyprland-share-picker into $OS/airootfs/usr/bin/ with chmod 755.
+   - Copied patched binary into fs/fsRoot/airootfs/usr/bin/hyprland-share-picker.
+2. Installed System Setup Script:
+   - Added /usr/bin/hyprland-share-picker to chmod +x and chmod 755 in fs/fsRoot/airootfs/root/setup-gopios.sh and ../gopios/src/root/setup-gopios.sh.
+3. Package Lists & Pacman NoExtract:
+   - Added gst-plugin-pipewire to gopi.packages.all.amd64 and gopi.packages.amd64, and cached the package.
+   - Added usr/bin/hyprland-share-picker to NoExtract in /opt/pacman-gopi.conf and host /etc/pacman.conf.
+4. Host System Remediation:
+   - Fixed host permissions on /usr/bin/hyprland-share-picker to 0755 (-rwxr-xr-x).
+   - Installed gst-plugin-pipewire and verified pipewiresrc GStreamer element availability.
+   - Restarted xdg-desktop-portal and xdg-desktop-portal-hyprland user services; verified picker dialog spawns and connects successfully to Hyprland and PipeWire.

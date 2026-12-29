@@ -1,0 +1,26 @@
+Package Alteration Batch 1:
+Date: 2026-09-13
+
+1. Packages Added:
+   - vi (1:070224-6):
+     - Source: Official Arch Linux [core] repository.
+     - Justification: Standard lightweight POSIX terminal editor for quick configuration edits and terminal workflows.
+   - mpv (1:0.41.0-2):
+     - Source: Official Arch Linux [extra] repository.
+     - Justification: Powerful, modern media player engine; provides runtime library libmpv.so=2-64 required by Wayland video wallpaper tools.
+   - mpvpaper (1.9-1):
+     - Source: Custom build from Arch User Repository (AUR).
+     - Justification: Enables live video wallpapers for Wayland / wlroots and Hyprland compositors.
+     - Build & Deployment: Built with meson/ninja in updated_packages/source/mpvpaper, verified, and deployed to [gopi_extra] on repo server l8.off1. Cached in package_cache/.
+
+2. Packages Removed:
+   - zed (0.217.3-1):
+     - Removed from gopi.packages.all.amd64, packages.x86_64, and gopios/gopi.packages.amd64.
+     - Reclaimed ~85 MB of package cache and install footprint.
+   - freedownloadmanager (6.31.0.6549-2):
+     - Removed from all package lists and purged from package_cache/.
+     - Reclaimed ~59 MB of package cache.
+
+3. System & Cache Verification:
+   - Verified that uninstallation of zed and freedownloadmanager preserves essential desktop wayland libraries (qt6-wayland).
+   - Cleaned obsolete package archives from package_cache/ and updated host pacman databases.

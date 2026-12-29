@@ -1,0 +1,2 @@
+AccountsService & Session Defaults:
+Pre-configured default Wayland session symlinks and explicitly enabled accounts-daemon.service.

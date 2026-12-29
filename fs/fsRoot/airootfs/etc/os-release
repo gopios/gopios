@@ -1,0 +1,17 @@
+NAME="GopiOS"
+PRETTY_NAME="GopiOS 2.5 Fixed Release"
+VERSION="2.5"
+PACKAGETYPE="nix"
+VERSION_ID="2.5.4"
+VARIANT="Fixed Release"
+VARIANT_ID=fixed
+ID=gopios
+ID_LIKE=arch
+RELEASE_TYPE=fixed
+GOPIOS_RELEASE_TYPE=fixed
+ANSI_COLOR="0;36"
+HOME_URL="https://siliconpin.com/gopios/"
+DOCUMENTATION_URL="https://siliconpin.com/gopios/doc"
+SUPPORT_URL="https://siliconpin.com/topics?tag=gopios"
+BUG_REPORT_URL="https://git.siliconpin.com/gopios/gopios/"
+LOGO=gopios

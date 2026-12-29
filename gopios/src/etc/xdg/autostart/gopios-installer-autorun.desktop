@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install GopiOS
+Comment=Auto-launch GopiOS Installer on Live Media
+Exec=/usr/local/bin/gopios-autorun-installer
+Icon=system-software-install
+Terminal=false
+StartupNotify=true
+X-KDE-autostart-after=panel

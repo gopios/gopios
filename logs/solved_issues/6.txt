@@ -1,0 +1,2 @@
+OBS Studio Shared Library Resolution (libjxl):
+Resolved OBS Studio failing to launch (obs: error while loading shared libraries: libjxl.so.0.11: cannot open shared object file: No such file or directory) by extracting and bundling libjxl.so.0.11*, libjxl_threads.so.0.11*, and libjxl_cms.so.0.11* into fs/fsRoot/airootfs/usr/lib/ and ../gopios/src/usr/lib/, followed by running ldconfig post-overlay so OBS opens seamlessly on both the host system and the live ISO.

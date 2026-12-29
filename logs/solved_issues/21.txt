@@ -1,0 +1,16 @@
+mkarchiso Build Failure Due to /tmp tmpfs Out of Space:
+
+Problem:
+During `build.sh` execution for the unified GopiOS live ISO, `mkarchiso` extracts all 1,339 packages directly into the live rootfs work directory `$WORK/x86_64/airootfs`. At package 1139/1339 (`rocm-device-libs`), pacman failed with:
+    error: could not extract /tmp/gopios/work/x86_64/airootfs/opt/rocm/amdgcn/bitcode/opencl.bc (Write failed)
+    error: problem occurred while installing rocm-device-libs
+    error: failed to commit transaction (transaction aborted)
+    ==> ERROR: Failed to install packages to new root
+
+Root Cause:
+`WORK_BASE` was hardcoded to `/tmp/gopios`. On standard Linux/Arch installations, `/tmp` is mounted on `tmpfs` (RAM-backed) and defaults to half of physical RAM (7.8 GB on this machine). Unpacking the complete unified system with 1,339 packages exceeds this 7.8 GB RAM limit, causing pacman extraction to fail with `ENOSPC` ("Write failed").
+
+Resolution:
+1. Updated `build.sh` to configure `WORK_BASE="${WORK_BASE:-/var/tmp/gopios}"`.
+2. Unlike `/tmp`, `/var/tmp` resides on the main disk filesystem (`/`), which has over 300 GB of free space, providing ample headroom for uncompressed rootfs extraction and squashfs compression.
+3. Allows overriding `WORK_BASE` via environment variable if a custom build location is desired.

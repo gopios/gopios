@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Trust Bundled Desktop Launchers
+Exec=bash -c 'for f in "$HOME/Desktop/Get-Chrome.desktop" "$HOME/Desktop/Get-Office.desktop"; do [ -f "$f" ] && gio set "$f" metadata::trusted true 2>/dev/null && chmod +x "$f" 2>/dev/null; done; rm -f "$HOME/.config/autostart/trust-desktop.desktop"'
+NoDisplay=true

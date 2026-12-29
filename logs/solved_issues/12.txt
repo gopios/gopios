@@ -1,0 +1,21 @@
+dropped kwallet for wifi and chrome:
+
+Root Cause & Problem:
+1. When Chromium was launched on a fresh install in KDE Plasma, KWallet launched its first-use wizard. Because GopiOS generates a GPG key for the user on first login (/opt/generate-gpg-key.sh), KWallet detected and selected this GPG key, forcing the user to click "Next" twice.
+2. GPG-based KWallet cannot be automatically unlocked by PAM at login.
+3. When the user changed their system login password, KWallet remained encrypted with the old password.
+4. KDE Plasma Network Management (plasma-nm) defaulted to storing Wi-Fi passwords inside KWallet. As a result, after changing the login password, both Wi-Fi connectivity and Chromium prompted the user for their old password to unlock KWallet.
+
+Resolution (Decoupled Chrome & Wi-Fi from KWallet):
+1. Chromium / Chrome Password Store:
+   - Configured `--password-store=basic` in /etc/chromium-flags.conf, ~/.config/chromium-flags.conf, and ~/.config/chrome-flags.conf.
+   - Updated /usr/bin/google-chrome AppImage launcher to default to `--password-store=basic`.
+   - Chromium and Chrome now store passwords securely in their native encrypted store without KWallet prompts or first-use wizards.
+
+2. NetworkManager Wi-Fi Keyfile Storage:
+   - Created /etc/polkit-1/rules.d/50-org.freedesktop.NetworkManager.rules allowing members of the wheel group to manage network connections.
+   - Wi-Fi credentials are saved directly to system connection keyfiles (/etc/NetworkManager/system-connections/) at boot before user login, completely bypassing KWallet.
+
+3. KWallet Daemon Defaults:
+   - Set `[Wallet] Enabled=false` and `First Use=false` in /etc/xdg/kwalletrc and ~/.config/kwalletrc.
+   - Suppresses first-run wallet wizards and eliminates background credential prompts.

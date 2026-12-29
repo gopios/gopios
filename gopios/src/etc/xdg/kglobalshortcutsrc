@@ -1,0 +1,13 @@
+[services][gopios-screenshot.desktop]
+ActiveCopySave=Ctrl+Shift+Print
+AllMonitorsCopySave=Ctrl+Shift+Meta+Print
+AreaCopy=Print
+MonitorSave=Meta+Print
+
+[services][org.kde.spectacle.desktop]
+ActiveWindowScreenShot=none
+CurrentMonitorScreenShot=none
+FullScreenScreenShot=none
+RectangularRegionScreenShot=none
+WindowUnderCursorScreenShot=none
+_launch=Meta+Shift+S

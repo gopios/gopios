@@ -1,0 +1,2 @@
+GLib Boolean Parsing Fix for GDM:
+Fixed AutomaticLoginEnable=True (which GLib's keyfile parser silently rejected as invalid and returned false) to lowercase true, ensuring GDM actually launches the automated login session instead of stalling on an unconfigured GNOME Shell greeter.

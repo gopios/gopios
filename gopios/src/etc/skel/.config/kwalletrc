@@ -1,0 +1,5 @@
+# KWallet enabled for encrypted browser/application credential storage
+[Wallet]
+Default Wallet=kdewallet
+Enabled=true
+First Use=false

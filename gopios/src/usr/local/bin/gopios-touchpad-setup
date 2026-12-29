@@ -1,0 +1,56 @@
+#!/bin/bash
+# Apply natural (reverse) scrolling and tap-to-click to all laptop touchpads
+
+# 1. Wayland / KDE KWin session:
+if command -v busctl &>/dev/null; then
+    for i in {1..10}; do
+        if busctl --user tree org.kde.KWin 2>/dev/null | grep -q 'InputDevice'; then
+            break
+        fi
+        sleep 1
+    done
+
+    for dev in $(busctl --user tree org.kde.KWin 2>/dev/null | grep -o '/org/kde/KWin/InputDevice/event[0-9]*'); do
+        is_touchpad=$(busctl --user get-property org.kde.KWin "$dev" org.kde.KWin.InputDevice touchpad 2>/dev/null | awk '{print $2}')
+        if [ "$is_touchpad" = "true" ]; then
+            busctl --user set-property org.kde.KWin "$dev" org.kde.KWin.InputDevice naturalScroll b true 2>/dev/null || true
+            busctl --user set-property org.kde.KWin "$dev" org.kde.KWin.InputDevice tapToClick b true 2>/dev/null || true
+            busctl --user set-property org.kde.KWin "$dev" org.kde.KWin.InputDevice tapAndDrag b true 2>/dev/null || true
+        fi
+    done
+fi
+
+# 2. KDE Plasma kcminputrc persistence (only set defaults if user has not already configured them):
+if command -v kwriteconfig6 &>/dev/null && command -v kreadconfig6 &>/dev/null; then
+    [ -z "$(kreadconfig6 --file kcminputrc --group "Mouse" --key "XLbInptNaturalScroll" 2>/dev/null)" ] && \
+        kwriteconfig6 --file kcminputrc --group "Mouse" --key "XLbInptNaturalScroll" "true" 2>/dev/null || true
+    [ -z "$(kreadconfig6 --file kcminputrc --group "Libinput" --group "Defaults" --group "Touchpad" --key "NaturalScroll" 2>/dev/null)" ] && \
+        kwriteconfig6 --file kcminputrc --group "Libinput" --group "Defaults" --group "Touchpad" --key "NaturalScroll" "true" 2>/dev/null || true
+    [ -z "$(kreadconfig6 --file kcminputrc --group "Libinput" --group "Defaults" --group "Touchpad" --key "TapToClick" 2>/dev/null)" ] && \
+        kwriteconfig6 --file kcminputrc --group "Libinput" --group "Defaults" --group "Touchpad" --key "TapToClick" "true" 2>/dev/null || true
+    [ -z "$(kreadconfig6 --file kcminputrc --group "Libinput" --group "Defaults" --group "Touchpad" --key "TapAndDrag" 2>/dev/null)" ] && \
+        kwriteconfig6 --file kcminputrc --group "Libinput" --group "Defaults" --group "Touchpad" --key "TapAndDrag" "true" 2>/dev/null || true
+fi
+
+# 3. Hyprland session:
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && command -v hyprctl &>/dev/null; then
+    hyprctl keyword input:touchpad:natural_scroll true 2>/dev/null || true
+    hyprctl keyword input:touchpad:tap-to-click true 2>/dev/null || true
+    hyprctl keyword input:touchpad:tap-and-drag true 2>/dev/null || true
+fi
+
+# 4. X11 session fallback:
+if [ -n "$DISPLAY" ] && command -v xinput &>/dev/null; then
+    for id in $(xinput list --id-only 2>/dev/null); do
+        if xinput list-props "$id" 2>/dev/null | grep -qi "touchpad"; then
+            prop_id=$(xinput list-props "$id" 2>/dev/null | grep -i "Natural Scrolling Enabled (" | head -n1 | grep -o '([0-9]*)' | tr -d '()')
+            if [ -n "$prop_id" ]; then
+                xinput set-prop "$id" "$prop_id" 1 2>/dev/null || true
+            fi
+            tap_id=$(xinput list-props "$id" 2>/dev/null | grep -i "Tapping Enabled (" | head -n1 | grep -o '([0-9]*)' | tr -d '()')
+            if [ -n "$tap_id" ]; then
+                xinput set-prop "$id" "$tap_id" 1 2>/dev/null || true
+            fi
+        fi
+    done
+fi

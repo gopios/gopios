@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Windows Installer
+GenericName=Windows Subsystem & Container Manager
+Comment=Install and run Windows (11, 10, Tiny11) seamlessly inside GopiOS using Podman
+Exec=/usr/bin/windows-installer
+Icon=/usr/share/icons/gopios/windowsInstaller-logo.png
+Terminal=false
+StartupNotify=true
+Categories=System;Development;Utility;
+Keywords=windows;installer;win11;win10;podman;kvm;container;qemu;

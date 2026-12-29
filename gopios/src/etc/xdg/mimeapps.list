@@ -1,0 +1,25 @@
+[Default Applications]
+text/plain=org.kde.kate.desktop;
+text/markdown=org.kde.kate.desktop;
+text/x-c=org.kde.kate.desktop;
+text/x-c++=org.kde.kate.desktop;
+text/x-csrc=org.kde.kate.desktop;
+text/x-chdr=org.kde.kate.desktop;
+text/x-c++src=org.kde.kate.desktop;
+text/x-c++hdr=org.kde.kate.desktop;
+text/x-python=org.kde.kate.desktop;
+text/x-shellscript=org.kde.kate.desktop;
+text/x-diff=org.kde.kate.desktop;
+text/x-patch=org.kde.kate.desktop;
+application/x-shellscript=org.kde.kate.desktop;
+application/json=org.kde.kate.desktop;
+application/xml=org.kde.kate.desktop;
+application/toml=org.kde.kate.desktop;
+application/x-yaml=org.kde.kate.desktop;
+application/x-desktop=org.kde.kate.desktop;
+
+[Added Associations]
+text/plain=org.kde.kate.desktop;
+text/markdown=org.kde.kate.desktop;
+text/x-python=org.kde.kate.desktop;
+text/x-shellscript=org.kde.kate.desktop;

@@ -1,0 +1,4 @@
+OBS Wayland / Hyprland Screen Capture Resolution (hyprland-share-picker):
+Resolved OBS screen capture failure under Hyprland ("Failed to select source, denied or cancelled by user").
+Diagnosed that xdg-desktop-portal-hyprland invokes /usr/bin/hyprland-share-picker, which crashed on startup due to Qt minor version symbol incompatibility (libQt6Core.so.6: version `Qt_6.11` not found, whereas qt6-base is 6.10.1).
+Patched the ELF version dependency in hyprland-share-picker from Qt_6.11 (hash 0x08a29111) to Qt_6.10 (hash 0x08a29110), installed and tested on the host system, and integrated into fs/fsRoot/airootfs/usr/bin/hyprland-share-picker, ../gopios/src/usr/bin/hyprland-share-picker, build.sh staging, profiledef.sh permissions, and customize_airootfs.sh.

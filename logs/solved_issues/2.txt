@@ -1,0 +1,2 @@
+Red i2c Error Fix:
+Added modprobe.blacklist=i2c_piix4,sp5100_tco to UEFI systemd-boot options (gopios.conf & gopios-fallback.conf) and GRUB loopback configuration.

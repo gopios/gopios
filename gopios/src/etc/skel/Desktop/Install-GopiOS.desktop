@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install GopiOS
+GenericName=Live System Installer
+Comment=Install GopiOS permanently to this computer
+Exec=konsole --noclose -e /usr/bin/install-gopios
+Icon=system-software-install
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=installer;install;gopios;os;

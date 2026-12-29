@@ -1,0 +1,45 @@
+#!/bin/bash
+# Wrapper to launch Google Chrome (installed via DAG into ~/.local/opt/dag/google-chrome)
+
+CHROME_EXTRA_ARGS=()
+if [[ ! " $* " =~ " --password-store=" ]]; then
+    CHROME_EXTRA_ARGS+=("--password-store=basic")
+fi
+
+for path in "$HOME/.local/opt/dag/google-chrome/opt/google/chrome/google-chrome" \
+            "/opt/google/chrome/google-chrome"; do
+    if [ -x "$path" ]; then
+        exec "$path" "${CHROME_EXTRA_ARGS[@]}" "$@"
+    fi
+done
+
+if [ -n "$DISPLAY$WAYLAND_DISPLAY" ]; then
+    PROMPT="Google Chrome is not installed yet.\n\nWould you like to download and install it now via DAG?"
+    DAG_CMD="dag"
+    if [ -x /usr/bin/dag ]; then
+        DAG_CMD="/usr/bin/dag"
+    elif [ -x /usr/local/bin/dag ]; then
+        DAG_CMD="/usr/local/bin/dag"
+    fi
+
+    if command -v kdialog &>/dev/null; then
+        if kdialog --title "Google Chrome" --yesno "$PROMPT"; then
+            exec "$DAG_CMD" get google-chrome
+        fi
+        exit 0
+    elif command -v zenity &>/dev/null; then
+        if zenity --question --title="Google Chrome" --text="$PROMPT"; then
+            exec "$DAG_CMD" get google-chrome
+        fi
+        exit 0
+    elif command -v "$DAG_CMD" &>/dev/null; then
+        exec "$DAG_CMD" get google-chrome
+    fi
+fi
+
+if command -v notify-send &>/dev/null; then
+    notify-send "Google Chrome" "Google Chrome not found. Run 'dag get google-chrome' to install."
+else
+    echo "Error: Google Chrome not found. Run 'dag get google-chrome' to install." >&2
+fi
+exit 1

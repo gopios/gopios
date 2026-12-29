@@ -1,0 +1,39 @@
+Third-Party Installer Script Compatibility & Distro Release Model Resolution:
+
+Root Cause & Problem:
+1. When users execute vendor curl installer scripts (such as Tailscale `curl -fsSL https://tailscale.com/install.sh | sh`), the installer halts with:
+   "Couldn't determine what kind of Linux is running. OS=other-linux ..."
+2. Vendor shell scripts typically source `/etc/os-release` and run a hardcoded `case "$ID" in` match (e.g., checking `arch|archarm|endeavouros|blendos|garuda|archcraft|cachyos)`). They do not evaluate the FreeDesktop `$ID_LIKE` specification (`ID_LIKE=arch`).
+3. Under the hood on Arch systems, the Tailscale script simply invokes:
+   `pacman -S tailscale --noconfirm`
+   `systemctl enable --now tailscaled`
+   It does not install custom vendor binaries for Arch.
+
+Release Architecture & Design Decisions:
+1. Distro Identity Preservation (Option 1):
+   - Preserved GopiOS's independent identity: `ID=gopios` and `ID_LIKE=arch`.
+   - Explicit Fixed Release Metadata in `/etc/os-release`:
+     `NAME="GopiOS"`
+     `PRETTY_NAME="GopiOS 2.5 Fixed Release"`
+     `VERSION="2.5"`
+     `VERSION_ID="2.5.4"`
+     `VARIANT="Fixed Release"`
+     `VARIANT_ID=fixed`
+     `ID=gopios`
+     `ID_LIKE=arch`
+     `RELEASE_TYPE=fixed`
+     `GOPIOS_RELEASE_TYPE=fixed`
+     `ANSI_COLOR="0;36"`
+     `HOME_URL="https://siliconpin.com/gopios/"`
+     `DOCUMENTATION_URL="https://siliconpin.com/gopios/doc"`
+     `SUPPORT_URL="https://siliconpin.com/topics?tag=gopios"`
+     `BUG_REPORT_URL="https://git.siliconpin.com/gopios/gopios/"`
+     `LOGO=gopios`
+   - Preserved `DISTRIB_RELEASE="2.5.4"` and `DISTRIB_CODENAME="gopios"` in `/etc/lsb-release`.
+2. Installation Standards for GopiOS:
+   - Packages like Tailscale are maintained directly in the official Arch/CachyOS repositories and fully available to GopiOS users via:
+     `sudo pacman -S tailscale`
+     `sudo systemctl enable --now tailscaled`
+     or via DAG:
+     `dag get tailscale`
+   - For vendor shell scripts, upstream PRs can add `gopios` to vendor detection lists (matching how EndeavourOS, Garuda, and CachyOS were added).

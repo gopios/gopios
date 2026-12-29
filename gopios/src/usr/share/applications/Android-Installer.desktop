@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Android installer
+GenericName=Android Subsystem & Container Manager
+Comment=Install and setup Android on GopiOS using Waydroid
+Exec=/usr/bin/android-installer
+Icon=/usr/share/icons/gopios/androidInstaller-logo.png
+Terminal=false
+StartupNotify=true
+Categories=System;Utility;
+Keywords=android;installer;waydroid;container;lineage;gapps;apk;

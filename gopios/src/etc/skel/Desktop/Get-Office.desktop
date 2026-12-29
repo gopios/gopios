@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Get Office
+GenericName=Office Suite Installer
+Comment=Download and install ONLYOFFICE Desktop Editors via DAG
+Exec=/usr/bin/dag --install OnlyOffice.AppImage
+Icon=/usr/share/pixmaps/onlyoffice-desktopeditors.png
+Terminal=false
+StartupNotify=true
+Categories=Office;WordProcessor;Spreadsheet;Presentation;

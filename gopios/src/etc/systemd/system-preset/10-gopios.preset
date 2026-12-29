@@ -1,0 +1,7 @@
+# NetworkManager manages networking on GopiOS; prevent systemd-networkd 120s wait-online conflict
+disable systemd-networkd.service
+disable systemd-networkd.socket
+disable systemd-networkd-wait-online.service
+# Prevent serial-getty crash-loop and unused atop timer
+disable serial-getty@ttyS0.service
+disable atop-rotate.timer

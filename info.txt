@@ -1,0 +1,7 @@
+scp gopios-2.4.04.iso kar@frs.sourceforge.net:/home/frs/project/gopi-os/gopios-2.4.04.iso
+echo "rm home/frs/project/gopi-os/.gopios-2.4.10.iso" | sftp kar@frs.sourceforge.net
+sudo ./build.sh desktop
+
+rclone lsd r2g:/gopi-os/
+
+sudo rm /usr/share/applications/google-chrome.desktop

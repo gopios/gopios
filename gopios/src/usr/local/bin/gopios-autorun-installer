@@ -1,0 +1,28 @@
+#!/bin/bash
+# GopiOS Live Installer Auto-run Wrapper
+
+FLAG_FILE="/tmp/.gopios_installer_autorun_done"
+
+# Ensure it only fires once per boot session
+if [ -f "$FLAG_FILE" ]; then
+    exit 0
+fi
+touch "$FLAG_FILE"
+
+# Wait briefly for display server, window manager, and panel to settle
+sleep 2
+
+# Check for graphical session
+if [ -n "$WAYLAND_DISPLAY" ] || [ -n "$DISPLAY" ]; then
+    if command -v konsole &>/dev/null; then
+        exec konsole --noclose -e sudo env TERM=xterm-256color /usr/bin/install-gopios
+    elif command -v kitty &>/dev/null; then
+        exec kitty --hold sudo env TERM=xterm-256color /usr/bin/install-gopios
+    elif command -v alacritty &>/dev/null; then
+        exec alacritty --hold -e sudo env TERM=xterm-256color /usr/bin/install-gopios
+    elif command -v foot &>/dev/null; then
+        exec foot --hold sudo env TERM=xterm-256color /usr/bin/install-gopios
+    elif command -v xterm &>/dev/null; then
+        exec xterm -hold -e sudo env TERM=xterm-256color /usr/bin/install-gopios
+    fi
+fi

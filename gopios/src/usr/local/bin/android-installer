@@ -1,0 +1,310 @@
+#!/bin/bash
+# ==============================================================================
+# GopiOS Android Installer & Subsystem Manager
+# High-performance container-based Android environment powered by Waydroid
+# ==============================================================================
+
+set -e
+
+APP_TITLE="Android Installer (GopiOS)"
+ICON_PATH="/usr/share/icons/gopios/androidInstaller-logo.png"
+[ -f "$ICON_PATH" ] || ICON_PATH="android"
+
+# Determine UI mode (GUI via kdialog or CLI)
+USE_GUI=0
+if [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ]; then
+    if command -v kdialog &>/dev/null; then
+        USE_GUI=1
+    fi
+fi
+
+if [ "$1" = "--cli" ]; then
+    USE_GUI=0
+    shift
+fi
+
+# ------------------------------------------------------------------------------
+# UI Helpers
+# ------------------------------------------------------------------------------
+
+msg() {
+    local text="$1"
+    if [ "$USE_GUI" -eq 1 ]; then
+        kdialog --title "$APP_TITLE" --icon "$ICON_PATH" --msgbox "$text"
+    else
+        echo -e "\n=== $APP_TITLE ===\n$text\n"
+    fi
+}
+
+error_msg() {
+    local text="$1"
+    if [ "$USE_GUI" -eq 1 ]; then
+        kdialog --title "$APP_TITLE" --icon "$ICON_PATH" --error "$text"
+    else
+        echo -e "\n[ERROR] $text\n" >&2
+    fi
+}
+
+yesno() {
+    local text="$1"
+    if [ "$USE_GUI" -eq 1 ]; then
+        kdialog --title "$APP_TITLE" --icon "$ICON_PATH" --yesno "$text"
+        return $?
+    else
+        read -rp "$text [y/N]: " ans
+        [[ "$ans" =~ ^[Yy]$ ]] && return 0 || return 1
+    fi
+}
+
+run_as_root() {
+    local cmd="$1"
+    if [ "$EUID" -eq 0 ]; then
+        bash -c "$cmd"
+    elif command -v pkexec &>/dev/null && [ "$USE_GUI" -eq 1 ]; then
+        pkexec bash -c "$cmd"
+    elif command -v sudo &>/dev/null; then
+        sudo bash -c "$cmd"
+    else
+        error_msg "Root privileges are required to perform this action."
+        return 1
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# State Check
+# ------------------------------------------------------------------------------
+
+is_waydroid_installed() {
+    command -v waydroid &>/dev/null
+}
+
+is_image_installed() {
+    [ -f /usr/share/waydroid-extra/images/system.img ] || [ -f /var/lib/waydroid/images/system.img ]
+}
+
+is_container_running() {
+    systemctl is-active --quiet waydroid-container.service 2>/dev/null
+}
+
+# ------------------------------------------------------------------------------
+# Actions
+# ------------------------------------------------------------------------------
+
+create_android_launcher() {
+    local desktop_file="/usr/share/applications/Android.desktop"
+    local tmp_file
+    tmp_file=$(mktemp)
+    cat << 'EOF_LAUNCHER' > "$tmp_file"
+[Desktop Entry]
+Type=Application
+Name=Android
+GenericName=Android Environment
+Comment=Launch Android Subsystem via Waydroid
+Exec=waydroid show-full-ui
+Icon=android
+Terminal=false
+StartupNotify=true
+Categories=Utility;System;
+Keywords=android;waydroid;apps;mobile;lineage;
+EOF_LAUNCHER
+
+    run_as_root "cp -f '$tmp_file' '$desktop_file' && chmod 644 '$desktop_file' && update-desktop-database /usr/share/applications 2>/dev/null || true"
+    rm -f "$tmp_file"
+    if command -v kbuildsycoca6 &>/dev/null; then
+        kbuildsycoca6 --noincremental 2>/dev/null || true
+    fi
+}
+
+install_android() {
+    local image_choice="gapps"
+
+    if [ "$USE_GUI" -eq 1 ]; then
+        image_choice=$(kdialog --title "$APP_TITLE" --icon "$ICON_PATH" \
+            --radiolist "Select Android System Image to install:" \
+            "gapps" "Android with Google Play Services (GAPPS - Recommended)" on \
+            "vanilla" "Android Vanilla (Pure FOSS LineageOS)" off 2>/dev/null || echo "")
+        [ -z "$image_choice" ] && return 0
+    else
+        echo "Choose Android Image Edition:"
+        echo "1) Android with Google Play Services (GAPPS - Recommended)"
+        echo "2) Android Vanilla (Pure FOSS LineageOS)"
+        read -rp "Enter selection [1-2] (default 1): " sel
+        case "$sel" in
+            2) image_choice="vanilla" ;;
+            *) image_choice="gapps" ;;
+        esac
+    fi
+
+    local target_pkg="waydroid-image-gapps"
+    local rom_flag="GAPPS"
+    if [ "$image_choice" = "vanilla" ]; then
+        target_pkg="waydroid-image"
+        rom_flag="VANILLA"
+    fi
+
+    # Progress execution (Plasma 6 ships qdbus6; fall back to qdbus if present)
+    local QDBUS_BIN=""
+    QDBUS_BIN=$(command -v qdbus6 2>/dev/null || command -v qdbus 2>/dev/null || true)
+    local dbusRef=""
+    if [ "$USE_GUI" -eq 1 ]; then
+        dbusRef=$(kdialog --title "$APP_TITLE" --icon "$ICON_PATH" --progressbar "Installing Android Subsystem from GopiOS repository..." 5)
+        [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef Set "" value 1 2>/dev/null || true
+    else
+        echo "==> Step 1/5: Installing packages from GopiOS repository..."
+    fi
+
+    # 1. Install packages via pacman using full sync+upgrade (-Syu) to avoid partial-upgrade ABI mismatches
+    local install_cmd="pacman -Syu --noconfirm --needed waydroid lxc python-gbinder libgbinder dnsmasq nftables $target_pkg"
+    if ! run_as_root "$install_cmd"; then
+        [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef close 2>/dev/null || true
+        error_msg "Failed to install $target_pkg from GopiOS repository.\nPlease ensure repository connection is active."
+        return 1
+    fi
+
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef Set "" value 2 2>/dev/null || true
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef setLabelText "Initializing Waydroid system container..." 2>/dev/null || true
+
+    # 2. Enable container service
+    run_as_root "systemctl enable --now waydroid-container.service 2>/dev/null || true"
+
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef Set "" value 3 2>/dev/null || true
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef setLabelText "Applying pre-installed system and vendor images..." 2>/dev/null || true
+
+    # 3. Waydroid init from preinstalled images
+    local init_cmd="waydroid init -f -s $rom_flag"
+    if [ -d /usr/share/waydroid-extra/images ]; then
+        init_cmd="waydroid init -f -i /usr/share/waydroid-extra/images -s $rom_flag"
+    fi
+    run_as_root "$init_cmd"
+
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef Set "" value 4 2>/dev/null || true
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef setLabelText "Configuring Android application launchers and menu..." 2>/dev/null || true
+
+    # 4. Register Android Launcher
+    create_android_launcher
+
+    # 5. Restart service to register images
+    run_as_root "systemctl restart waydroid-container.service"
+
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef Set "" value 5 2>/dev/null || true
+    [ -n "$QDBUS_BIN" ] && [ -n "$dbusRef" ] && "$QDBUS_BIN" $dbusRef close 2>/dev/null || true
+
+    if yesno "Android installation complete!\n\nThe 'Android' launcher has been added to your application menu.\n\nWould you like to launch Android right now?"; then
+        waydroid show-full-ui &
+    fi
+}
+
+launch_android() {
+    if ! is_container_running; then
+        run_as_root "systemctl start waydroid-container.service"
+    fi
+    waydroid show-full-ui &
+}
+
+install_apk() {
+    local apk_path=""
+    if [ "$USE_GUI" -eq 1 ]; then
+        apk_path=$(kdialog --title "Select APK File" --icon "$ICON_PATH" --getopenfilename "$HOME" "*.apk|Android Packages (*.apk)" 2>/dev/null || echo "")
+    else
+        read -rp "Enter path to .apk file: " apk_path
+    fi
+
+    if [ -n "$apk_path" ] && [ -f "$apk_path" ]; then
+        if ! is_container_running; then
+            run_as_root "systemctl start waydroid-container.service"
+        fi
+        if waydroid app install "$apk_path"; then
+            msg "APK successfully installed:\n$(basename "$apk_path")"
+        else
+            error_msg "Failed to install APK:\n$apk_path"
+        fi
+    fi
+}
+
+manage_menu() {
+    while true; do
+        local status_str="Stopped"
+        if is_container_running; then
+            status_str="Running"
+        fi
+
+        local choice
+        if [ "$USE_GUI" -eq 1 ]; then
+            choice=$(kdialog --title "$APP_TITLE" --icon "$ICON_PATH" \
+                --menu "Android Container Status: $status_str\n\nChoose an action:" \
+                "launch" "▶ Launch Android (Full UI)" \
+                "install_apk" "📦 Install Android App (.apk)" \
+                "restart" "🔄 Restart Android Container Service" \
+                "stop" "⏹ Stop Android Session" \
+                "reinstall" "⚙ Reinstall / Switch System Image" \
+                "shell" "💻 Open Android Shell" 2>/dev/null || echo "exit")
+        else
+            echo "=== $APP_TITLE ==="
+            echo "Status: $status_str"
+            echo "1) Launch Android"
+            echo "2) Install APK"
+            echo "3) Restart Container Service"
+            echo "4) Stop Android Session"
+            echo "5) Reinstall / Switch Image"
+            echo "6) Android Shell"
+            echo "7) Exit"
+            read -rp "Select option [1-7]: " num
+            case "$num" in
+                1) choice="launch" ;;
+                2) choice="install_apk" ;;
+                3) choice="restart" ;;
+                4) choice="stop" ;;
+                5) choice="reinstall" ;;
+                6) choice="shell" ;;
+                *) choice="exit" ;;
+            esac
+        fi
+
+        case "$choice" in
+            launch)
+                launch_android
+                break
+                ;;
+            install_apk)
+                install_apk
+                ;;
+            restart)
+                run_as_root "systemctl restart waydroid-container.service"
+                msg "Waydroid container service restarted."
+                ;;
+            stop)
+                waydroid session stop 2>/dev/null || true
+                msg "Waydroid session stopped."
+                ;;
+            reinstall)
+                install_android
+                ;;
+            shell)
+                if command -v konsole &>/dev/null; then
+                    konsole -e sudo waydroid shell &
+                elif command -v kitty &>/dev/null; then
+                    kitty sudo waydroid shell &
+                else
+                    sudo waydroid shell
+                fi
+                ;;
+            *)
+                break
+                ;;
+        esac
+    done
+}
+
+# ------------------------------------------------------------------------------
+# Main Flow
+# ------------------------------------------------------------------------------
+
+if ! is_waydroid_installed || ! is_image_installed; then
+    if yesno "Android Subsystem is not yet installed on this system.\n\nWould you like to install Android now?"; then
+        install_android
+    fi
+else
+    # Ensure launcher exists if installed
+    [ -f /usr/share/applications/Android.desktop ] || create_android_launcher
+    manage_menu
+fi

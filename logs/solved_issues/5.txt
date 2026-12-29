@@ -1,0 +1,2 @@
+Removed Static Boot-Time TTY2 Activation:
+Removed the static boot-time activation of getty@tty2 (which competed with GDM for the active VT, causing kwin_wayland modesetting permissions to be revoked) while keeping on-demand root autologin available if the user manually switches to TTY2. [this solved the not boot issue]

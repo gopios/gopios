@@ -1,0 +1,48 @@
+# Base OS
+base
+linux-cachyos-lts
+linux-cachyos-lts-headers
+linux-firmware
+
+# Boot & System
+efibootmgr
+sudo
+openssh
+
+# Network
+networkmanager
+systemd-resolvconf
+wireless-regdb
+
+# Core Developer & Container Stack
+nix
+podman
+podman-compose
+crun
+netavark
+
+# Essential Core Tools
+bash-completion
+e2fsprogs
+dosfstools
+exfatprogs
+btrfs-progs
+xfsprogs
+cryptsetup
+libxcrypt-compat
+ntfs-3g
+dag
+rsync
+pv
+curl
+wget
+git
+man-db
+man-pages
+pacman-contrib
+nano
+tar
+time
+which
+fish
+zsh
